@@ -14,6 +14,1054 @@ BioStar Server Error Fix
 รอรับรูปภาพเพิ่มเติม
 Conversation with Gemini
 
+อยากได้เว็บที่เปิดเครื่องเดียวแล้วทุกคนสามารถเอาลิงค์เพลงมาใส่ได้
+
+ผมจะสร้างเว็บแอป "Shared Music Queue" (Jukebox รวมเพลง) แบบครบวงจรในไฟล์เดียว โดยรองรับทั้งโหมด Host (หน้าจอหลักเปิดเพลง) และโหมด Guest (หน้าส่งลิงก์เพลงผ่านมือถือ) ซิงค์คิวเพลงและสถานะแบบเรียลไทม์ พร้อมระบบสร้าง QR Code ให้เพื่อนสแกนเข้าห้องได้ทันทีครับ
+Shared Music Queue (Jukebox รวมเพลง)
+Dec 21, 11:06 AM
+
+ผมได้สร้างเว็บแอป Jukebox รวมเพลง (Shared Music Queue) เสร็จเรียบร้อยแล้วครับ โดยคุณสามารถใช้งานได้ดังนี้:
+
+    โหมด Host: เปิดหน้านี้ทิ้งไว้บนคอมพิวเตอร์หรือทีวี เพื่อเล่นเพลง YouTube จากคิวอัตโนมัติ พร้อมแสดง QR Code และ รหัสห้อง (Room Code)
+
+    โหมด Guest: ให้เพื่อนสแกน QR Code (หรือสลับแท็บเป็นโหมด Guest) เพื่อวางลิงก์ YouTube โดยระบบจะดึงรูปปกและชื่อเพลงให้อัตโนมัติ พร้อมซิงค์คิวเพลงขึ้นหน้าจอหลักแบบ Real-time ครับ
+
+แล้วจะเอารันออนไลน์ได้ยังไง
+
+เพื่อให้ Shared Music Queue ซิงค์คิวเพลงข้ามเครื่องกันได้จริง (Host เปิดบนคอม/ทีวี ส่วนเพื่อนสแกน QR บนมือถือแล้วส่งลิงก์เข้าคิวเดียวกัน) ไฟล์ shared_music_queue.html ตัวเดียวยังไม่พอครับ เพราะเป็นแค่หน้า UI — คุณต้องมี ที่ฝากไฟล์ (Hosting) บวกกับ ตัวซิงค์ข้อมูลแบบ Real-time (เช่น Firebase Realtime Database, Supabase Realtime หรือ WebSocket)
+ทางเลือกที่ 1: ไวสุดสำหรับลองใช้ (ฟรี + ออนไลน์ทันที)
+
+    เอาไฟล์ขึ้นเว็บฟรี เช่น GitHub Pages, Vercel หรือ Netlify (ลากไฟล์ index.html ไปวางก็ได้ URL ทันที)
+
+    ต่อฐานข้อมูล Real-time (เลือกอย่างใดอย่างหนึ่ง):
+
+        Firebase Realtime Database: สร้างโปรเจกต์ → เปิด Realtime Database → ก๊อป apiKey, databaseURL มาผูกกับ roomCode เพื่อให้ Host อ่านคิวและ Guest push() เพลงเข้าคิวเดียวกัน
+
+        Supabase Realtime: ใช้ตาราง queue_items + เปิด Realtime Broadcast/Postgres Changes
+
+    เช็กเงื่อนไข YouTube IFrame API: ต้องเปิดผ่าน http:// หรือ https:// (ห้ามเปิดแบบ file:// ตรง ๆ) และบางคลิปอาจติด Error 150/153 เพราะเจ้าของคลิปปิดการฝัง
+
+ทางเลือกที่ 2: เปิดในวงเดียวกันแบบไม่ต้องเช่าโฮสต์ (LAN / Wi-Fi)
+
+ถ้าใช้ในบ้าน คาเฟ่ หรือออฟฟิศวงเดียวกัน:
+
+    รัน Local Server (เช่น npx serve หรือ Python http.server) บนเครื่อง Host แล้วดู IP เครื่อง (เช่น [http://192.168.1.50:8080](http://192.168.1.50:8080))
+
+    ข้อจำกัด: ถ้าหน้าเว็บก่อนหน้าเก็บคิวไว้ใน localStorage ของแต่ละเครื่อง มือถือเพื่อนจะ ไม่เห็นคิวเดียวกับเครื่อง Host ต้องต่อ WebSocket/Socket.io หรือ API กลางเล็ก ๆ ขั้นกลางก่อน
+
+ทางเลือกที่ 3: รันบน VPS / เครื่องตัวเองตลอด 24 ชม.
+
+เหมาะถ้าอยากคุมระบบเองเต็มตัว:
+
+    แพ็กเป็นโปรเจกต์เล็ก ๆ (Frontend + Node.js/Socket.io หรือ Reverse Proxy ผ่าน Nginx/Caddy)
+
+    เปิด HTTPS (เช่น Let's Encrypt หรือ Cloudflare Tunnel) เพื่อเลี่ยงปัญหาบล็อก origin ของ Player และกล้อง/QR บางเบราว์เซอร์
+
+ข้อควรระวังก่อนปล่อยจริง
+
+    Autoplay Policy: เครื่อง Host ต้องกด Play ครั้งแรกด้วยตัวเอง (User Gesture) เบราว์เซอร์ถึงจะยอมให้เล่นเพลงถัดไปต่อเนื่องได้
+
+    Rate Limit & ลิงก์เสีย: ฝั่ง Guest ควรกรองเฉพาะ YouTube Video ID และจำกัดจำนวนเพลงต่อคน/ต่อนาที เพื่อกันสแปมคิว
+
+่ทำไฟล์ให้ทั้งหมด
+
+I will now update shared_music_queue.html to include full Firebase Realtime Database support with an in-app Firebase Setup Modal, seamless BroadcastChannel local demo fallback (for testing across browser tabs without Firebase), Volume control, YouTube Error 101/150 auto-skip, a 6-character Room Code, and a "วิธีเปิดออนไลน์" (Online Hosting Guide) modal.
+Shared Music Queue (Jukebox รวมเพลง)
+Dec 21, 11:06 AM
+
+I have updated shared_music_queue.html into a complete, production-ready single-file application:
+
+    Firebase Realtime Database: Paste your firebaseConfig JSON (including databaseURL) via the "ตั้งค่าออนไลน์ (Firebase)" button in the top-right bar, or embed it permanently in DEFAULT_FIREBASE_CONFIG at the top of the script.
+
+    Offline / Multi-Tab Demo Mode: Works immediately even without Firebase using BroadcastChannel + localStorage so you can test Host and Guest modes across two tabs on the same computer.
+
+    Host Controls & Error Handling: Includes a 6-character Room Code, scannable QR Code, Volume slider / Mute, and automatic skipping on YouTube Error 150/101.
+
+    Online Hosting Guide: Click "วิธีเปิดออนไลน์" in the footer anytime for step-by-step instructions to deploy on GitHub Pages, Vercel, or Netlify.
+
+เป็นใส่ลิงค์ได้ไหมไม่ใช้คิวอา
+
+ผมจะอัปเดตไฟล์ shared_music_queue.html โดยนำส่วน QR Code และไลบรารี qrcodejs ออกทั้งหมด แล้วเปลี่ยนเป็น กล่องแชร์ลิงก์ห้อง (Shareable Room Link) ที่มีช่อง URL แบบ Read-only, ปุ่มคัดลอกลิงก์พร้อมสถานะ "คัดลอกแล้ว!", ปุ่มเปิดหน้าส่งเพลงในแท็บใหม่ และคงรหัสห้อง 6 หลักกับฟีเจอร์ Firebase Realtime Database ไว้ครบถ้วนครับ
+Shared Music Queue (Jukebox รวมเพลง)
+Dec 21, 11:06 AM
+
+อัปเดตไฟล์ shared_music_queue.html เรียบร้อยแล้วครับ:
+
+    นำส่วน QR Code และไลบรารี qrcodejs ออกทั้งหมด
+
+    เปลี่ยนเป็นกล่อง "ลิงก์สำหรับเพื่อนส่งเพลง" พร้อมช่องแสดง URL แบบ Read-only (?room=XXXXXX&mode=guest)
+
+    เพิ่มปุ่ม "คัดลอกลิงก์" ที่เปลี่ยนสถานะเป็น "คัดลอกแล้ว!" ชั่วคราวเมื่อกด และปุ่ม "เปิดหน้าส่งเพลง" สำหรับเปิดโหมด Guest ในแท็บใหม่
+
+    คงการแสดง รหัสห้อง 6 หลัก (Room Code), โหมด Guest ที่เข้าห้องอัตโนมัติจากลิงก์, การซิงค์ผ่าน Firebase Realtime Database / BroadcastChannel, ตัวควบคุมเสียง และระบบข้ามอัตโนมัติเมื่อเจอ YouTube Error 101/150 ไว้ครบถ้วนครับ
+
+ทำเป็นแอปให้เลย
+
+ผมจะอัปเกรดไฟล์ shared_music_queue.html ให้เป็นเว็บแอป Jukebox รวมเพลง (Shared Music Queue) แบบเต็มรูปแบบที่พร้อมใช้งานเหมือนแอปจริง (PWA-ready aesthetic) โดยครบทั้งโหมด Host (หน้าจอหลักเปิดเพลง), โหมด Guest (หน้าส่งเพลงบนมือถือ), ปุ่มแชร์ลิงก์ห้อง (ไม่มี QR Code), ระบบซิงค์เรียลไทม์ผ่าน Firebase Realtime Database พร้อม Fallback แบบ BroadcastChannel และคู่มือการติดตั้งเป็นแอปครับ
+Shared Music Queue (Jukebox รวมเพลง)
+
+อัปเกรดไฟล์ shared_music_queue.html เป็นเว็บแอป Jukebox รวมเพลง แบบพร้อมใช้งานจริงเรียบร้อยแล้วครับ โดยมีจุดเด่นดังนี้:
+
+    แชร์ด้วยลิงก์ห้อง (ไม่มี QR Code): มีช่องลิงก์แบบ Read-only (?room=XXXXXX&mode=guest), ปุ่ม คัดลอกลิงก์, ปุ่ม แชร์ (รองรับ Web Share API บนมือถือ), ปุ่ม เปิดหน้าส่งเพลง และรหัสห้อง 6 หลัก
+
+    โหมด Host (จอหลัก): เครื่องเล่น YouTube เต็มรูปแบบ พร้อมปุ่ม เล่น/หยุด, ถัดไป, เต็มจอ, แถบปรับเสียง/ปิดเสียง, ข้ามอัตโนมัติเมื่อติด Error 101/150, และคิวเพลงที่กด เล่นทันที / เลื่อนขึ้น / ลบ ได้
+
+    โหมด Guest (มือถือ): เข้าห้องอัตโนมัติจากลิงก์, จดจำชื่อคนขอเพลงไว้ให้, ดึงชื่อเพลงและรูปปก YouTube อัตโนมัติ (รองรับ watch?v=, youtu.be/, shorts/, music.youtube.com)
+
+    ซิงค์เรียลไทม์ + ติดตั้งเป็นแอป: รองรับทั้ง Firebase Realtime Database และโหมดทดสอบข้ามแท็บ (BroadcastChannel) พร้อมเมนู Bottom Nav บนมือถือและคู่มือติดตั้งลงหน้าจอโฮมครับ
+
+อยากให้ออนไลน์คนอื่นจะได้เอาเพลงมาใส่ได้ต้องไปรันในไหน
+
+ให้ Shared Music Queue ออนไลน์และซิงค์คิวเพลงข้ามเครื่องกันได้จริง ต้องแยกเป็น 2 ส่วนครับ: ที่ฝากหน้าเว็บ (ให้คนอื่นเปิดลิงก์ได้) และ ตัวซิงค์ข้อมูลสด (Firebase Realtime Database) — ทางที่ง่ายและฟรีที่สุดคือเอา shared_music_queue.html ไปวางบน GitHub Pages หรือ Netlify Drop แล้วผูก Firebase ในหน้าเว็บครับ
+1
+ตั้งชื่อไฟล์ให้พร้อมอัปโหลด
+1 นาที
+
+เปลี่ยนชื่อไฟล์เป็น index.html หากโฮสต์ที่คุณเลือกต้องการไฟล์หน้าแรกชื่อนี้
+Verification: โฟลเดอร์มีไฟล์ index.html อยู่และเปิดดูในเบราว์เซอร์ได้โดยไม่ขึ้นหน้าว่าง
+2
+อัปโหลดไฟล์ขึ้นเว็บฟรี
+2-3 นาที
+
+เลือกอย่างใดอย่างหนึ่ง: Netlify Drop (ลากไฟล์ index.html วางบนหน้าเว็บเพื่อรับลิงก์ https:// ทันที) หรือ GitHub Pages (สร้าง Repository → อัปโหลด index.html → เปิด Settings > Pages)
+Verification: เปิดลิงก์ที่ได้บนมือถือแล้วเห็นหน้าเว็บโหลดขึ้นมาแบบ https://
+3
+สร้างฐานข้อมูลซิงค์สดด้วย Firebase
+5 นาที
+
+เข้า Firebase Console สร้างโปรเจกต์ใหม่ เปิด Realtime Database (โหมดทดสอบชั่วคราวสำหรับเริ่มลอง) แล้วคัดลอกค่า config ที่มี databaseURL
+Verification: ในแท็บ Data ของ Realtime Database มีโครงสร้าง JSON พร้อมรับการเขียนข้อมูล
+4
+ใส่ค่า Firebase ในแอปและแชร์ลิงก์ห้อง
+2 นาที
+
+เปิดเว็บที่อัปโหลดแล้ว กดปุ่ม ตั้งค่าออนไลน์ (Firebase) วาง config แล้วบันทึก จากนั้นคัดลอกลิงก์ห้อง (?room=XXXXXX&mode=guest) ส่งให้เพื่อน
+Verification: เปิดโหมด Host บนเครื่องหนึ่งและลิงก์ Guest บนอีกเครื่องหนึ่ง แล้วเพิ่มเพลง 1 รายการ คิวต้องเด้งขึ้นทั้งสองฝั่ง
+เลือกที่รันให้เหมาะกับการใช้งาน
+
+    Netlify Drop / Vercel / GitHub Pages: เหมาะที่สุดสำหรับไฟล์ HTML เดี่ยว ฟรี และได้ HTTPS อัตโนมัติ (YouTube Player และฟีเจอร์แชร์ทำงานเสถียรกว่าเปิดผ่าน file://)
+
+    Firebase Realtime Database: จำเป็นถ้าอยากให้เพื่อนคนละวงเน็ตส่งเพลงเข้าคิวเดียวกัน ถ้าไม่ต่อ จะตกไปใช้โหมดทดสอบในเครื่อง/ข้ามแท็บแทน
+
+    เครื่องตัวเอง + Cloudflare Tunnel / VPS: เหมาะถ้าอยากคุมเซิร์ฟเวอร์เองหรือรันยาว ๆ โดยไม่ต้องพึ่งโฮสต์ฟรี
+
+หัวขอชื่อ Anyware music
+
+ผมจะอัปเดตชื่อและหัวข้อของเว็บแอปทั้งหมดเป็น "Anyware music" ให้เรียบร้อย โดยคงฟีเจอร์ทั้งหมดไว้ครบเหมือนเดิม (โหมด Host/Guest, แชร์ด้วยลิงก์ห้องไม่มี QR Code, ซิงค์เรียลไทม์ผ่าน Firebase และโหมดทดสอบข้ามแท็บครับ)
+
+shared_music_queue.html [generated with web_code_canvas tool]
+
+อัปเดตชื่อและหัวข้อของเว็บแอปเป็น "Anyware music" เรียบร้อยแล้วครับ ทั้งในแถบชื่อแท็บเบราว์เซอร์ (<title>), โลโก้/หัวข้อหน้าหลัก, หน้า Guest, ข้อความตอนกดแชร์ลิงก์ และในหน้าต่างคู่มือการใช้งานทั้งหมดครับ
+
+ขอไฟล์
+
+ไฟล์เว็บแอป Anyware music (anyware_music.html) พร้อมดาวน์โหลดแล้วครับ
+HTML icon
+anyware_music
+ HTML 
+
+การใช้งานเบื้องต้น:
+
+    นำไปรันออนไลน์: เปลี่ยนชื่อไฟล์เป็น index.html แล้วอัปโหลดขึ้นโฮสต์ฟรีอย่าง Netlify Drop หรือ GitHub Pages จากนั้นกดปุ่ม ตั้งค่าออนไลน์ (Firebase) ในหน้าเว็บเพื่อใส่ค่า firebaseConfig (ที่มี databaseURL) สำหรับซิงค์คิวเพลงข้ามเครื่องแบบเรียลไทม์
+
+    ทดสอบทันที: หากยังไม่ต่อ Firebase สามารถเปิดไฟล์นี้ 2 แท็บพร้อมกัน (แท็บหนึ่งเป็น Host อีกแท็บเป็น Guest) ระบบจะซิงค์ผ่าน BroadcastChannel ให้ทดสอบได้เลยครับ
+
+ต้องกดตรงไหนถึงจะออนไลน์
+
+จากหน้า GitHub ที่คุณเปิดอยู่ตอนนี้ (ยังไม่มีโปรเจกต์หรือ Repository) ให้เริ่มสร้างที่เก็บไฟล์แล้วเปิดใช้งาน GitHub Pages เพื่อรับลิงก์ออนไลน์ได้เลยครับ
+1
+สร้าง Repository ใหม่
+1 นาที
+
+กดปุ่มสีเขียว Create project ด้านล่างกลางจอ (หรือกดเครื่องหมาย + มุมขวาบน แล้วเลือก New repository) จากนั้นตั้งชื่อ เช่น anyware-music เลือกเป็น Public แล้วกด Create repository
+Verification: หน้าเว็บจะเปลี่ยนไปเป็นหน้าโปรเจกต์ใหม่ที่มีเมนู Code, Issues, Pull requests ด้านบน
+2
+อัปโหลดไฟล์เว็บขึ้นไป
+1 นาที
+
+เปลี่ยนชื่อไฟล์ anyware_music.html ในเครื่องของคุณให้เป็น index.html จากนั้นในหน้าโปรเจกต์บน GitHub กดลิงก์ uploading an existing file แล้วลากไฟล์ index.html ไปวาง เสร็จแล้วกดปุ่มสีเขียว Commit changes ด้านล่าง
+Verification: ในหน้าแรกของ Repository จะเห็นรายชื่อไฟล์ index.html ปรากฏอยู่
+3
+เปิดใช้งาน GitHub Pages เพื่อรับลิงก์ออนไลน์
+1–2 นาที
+
+กดแท็บ Settings (รูปเฟืองด้านบนขวาของหน้าโปรเจกต์) → เมนูซ้ายเลือก Pages → ในหัวข้อ Branch ให้เปลี่ยนจาก None เป็น main แล้วกด Save รอประมาณ 1 นาทีแล้วรีเฟรชหน้านี้
+Verification: ด้านบนของหน้า Pages จะแสดงกล่องข้อความ Your site is live at [https://olewras1000-droid.github.io/anyware-music/](https://olewras1000-droid.github.io/anyware-music/) พร้อมปุ่มให้กดเปิดเว็บได้ทันที
+4
+เชื่อม Firebase เพื่อให้เพื่อนส่งเพลงข้ามเครื่องได้
+3 นาที
+
+เปิดลิงก์เว็บที่ได้ → กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบน → วางค่า firebaseConfig (ที่มี databaseURL) จาก Firebase Console แล้วกดบันทึก
+Verification: สถานะใต้ชื่อ Anyware music มุมซ้ายบนจะเปลี่ยนจากจุดสีเหลืองเป็นจุดสีเขียว ออนไลน์ (Firebase)
+
+สร้าง Repository Anyware-music สำเร็จแล้วครับ ขั้นตอนต่อไปคืออัปโหลดไฟล์ index.html เข้าไป แล้วเปิดใช้งาน GitHub Pages เพื่อให้ได้ลิงก์ออนไลน์จริง
+   
+ภาพ.png
+1
+อัปโหลดไฟล์ index.html
+1 นาที
+
+เปลี่ยนชื่อไฟล์ anyware_music.html ในเครื่องให้เป็น index.html จากนั้นคลิกคำว่า uploading an existing file ในกล่องสีฟ้า (หรือลากไฟล์มาวาง) แล้วกดปุ่มสีเขียว Commit changes ด้านล่าง
+Verification: หน้าจอจะเปลี่ยนจากหน้า Quick setup เป็นหน้าแสดงรายการไฟล์ที่มี index.html อยู่ใน branch main
+2
+เปิดแท็บ Settings ของ Repository
+1 นาที
+
+เลื่อนขึ้นไปด้านบนของหน้าโปรเจกต์ Anyware-music แล้วคลิกแท็บ Settings (ถ้าหน้าจอแคบให้กดปุ่มเมนู <> / ... แล้วเลือก Settings)
+Verification: เห็นหัวข้อ General และเมนูด้านซ้ายของหน้าตั้งค่าโปรเจกต์
+3
+เปิดใช้งาน GitHub Pages
+1–2 นาที
+
+ในเมนูด้านซ้ายคลิก Pages → ใต้ Build and deployment > Branch ให้เลือก main และโฟลเดอร์ / (root) → กด Save แล้วรอประมาณ 1 นาที จากนั้นรีเฟรชหน้า
+Verification: ขึ้นแถบแจ้งว่าเว็บไซต์ออนไลน์อยู่ที่ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/)
+4
+ต่อ Firebase เพื่อซิงค์คิวข้ามเครื่อง
+2 นาที
+
+เปิดลิงก์เว็บที่ได้ → กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบน → วาง firebaseConfig (ที่มี databaseURL) แล้วกดบันทึก
+Verification: จุดสถานะมุมซ้ายบนเปลี่ยนจากสีเหลืองเป็นสีเขียว ออนไลน์ (Firebase)
+
+ในภาพนี้เห็นแถบเมนูด้านบนครบแล้วครับ (Code, Issues, Pull requests, Actions, Projects, Wiki, Security and quality, Insights, และ Settings) โดยตอนนี้โปรเจกต์ Anyware-music ยังไม่มีไฟล์อยู่ข้างในครับ
+   
+ภาพ.png
+
+ทำตาม 2 จุดนี้ในหน้าจอได้เลย:
+
+    อัปโหลดไฟล์ก่อน: ในกล่องสีฟ้าตรงกลางบรรทัด Get started by creating a new file or uploading an existing file. ให้คลิกคำว่า uploading an existing file แล้วลากไฟล์ index.html (ที่เปลี่ยนชื่อมาจาก anyware_music.html) ไปวาง จากนั้นเลื่อนลงมากดปุ่มสีเขียว Commit changes
+
+    เปิดออนไลน์ (GitHub Pages): พออัปโหลดเสร็จแล้ว ให้คลิกแท็บ Settings (รูปเฟืองตัวสุดท้ายในแถบเมนูด้านบน) → เมนูซ้ายเลือก Pages → ตรง Branch เปลี่ยนจาก None เป็น main แล้วกด Save
+
+ภาพ.png
+
+รอประมาณ 1 นาทีแล้วรีเฟรชหน้า Pages จะได้ลิงก์ออนไลน์ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) ครับ
+   
+ภาพ.png
+
+อัปโหลดไฟล์ขึ้น GitHub สำเร็จแล้วครับ แต่ในภาพจะเห็นว่าไฟล์ยังชื่อ anyware_music.html อยู่ — ต้องเปลี่ยนชื่อเป็น index.html ก่อนครับ เพื่อให้ GitHub Pages เปิดเป็นหน้าแรกของเว็บได้อัตโนมัติ (ไม่งั้นจะขึ้นหน้า 404)
+   
+ภาพ.png
+1
+เปลี่ยนชื่อไฟล์เป็น index.html บน GitHub
+1 นาที
+
+คลิกที่ชื่อไฟล์ anyware_music.html → กดไอคอนรูปดินสอ (Edit this file) มุมขวาบนของกรอบโค้ด → แก้ชื่อไฟล์ด้านบนจาก anyware_music.html เป็น index.html → กดปุ่มสีเขียว Commit changes... แล้วกดยืนยันอีกครั้ง
+Verification: กลับไปที่แท็บ Code แล้วต้องเห็นชื่อไฟล์เป็น index.html แทน anyware_music.html
+2
+เปิดใช้งาน GitHub Pages
+1–2 นาที
+
+คลิกแท็บ Settings (รูปเฟืองด้านบนขวาของแถบเมนู) → เมนูซ้ายเลือก Pages → ในหัวข้อ Build and deployment > Branch ให้เปลี่ยนจาก None เป็น main และโฟลเดอร์ / (root) → กด Save แล้วรอประมาณ 1 นาที จากนั้นรีเฟรชหน้า
+Verification: ด้านบนของหน้า Pages จะแสดงลิงก์ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) ให้กดเปิดเว็บได้ทันที
+3
+เชื่อม Firebase เพื่อซิงค์คิวข้ามเครื่อง
+2 นาที
+
+เปิดลิงก์เว็บที่ได้ → กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบน → วางค่า firebaseConfig (ที่มี databaseURL) จาก Firebase Console แล้วกดบันทึก
+Verification: จุดสถานะใต้ชื่อ Anyware music มุมซ้ายบนจะเปลี่ยนจากสีเหลืองเป็นสีเขียว ออนไลน์ (Firebase)
+
+'
+
+อาการ 404 File not found บน GitHub Pages มักเกิดจาก 3 สาเหตุนี้ครับ ลองเช็กทีละข้อได้เลย
+:   
+ภาพ.png
+
+    ไฟล์ยังไม่ชื่อ index.html (ตัวพิมพ์เล็กทั้งหมด):
+
+        ในหน้า GitHub แท็บ Code ดูว่าไฟล์ยังชื่อ anyware_music.html อยู่ไหม
+         (หรือเผลอเป็น Index.html ตัวใหญ่ / index.html.html) — เพราะ GitHub Pages บังคับให้มีไฟล์ชื่อ index.html เป๊ะ ๆ ถึงจะเปิดหน้าแรกได้
+
+        เช็กเร็ว ๆ: ลองเข้าลิงก์ [https://olewras1000-droid.github.io/Anyware-music/anyware_music.html](https://olewras1000-droid.github.io/Anyware-music/anyware_music.html) ถ้าเปิดได้ แปลว่าเว็บออนไลน์แล้ว เหลือแค่เปลี่ยนชื่อไฟล์เป็น index.html ครับ
+    ภาพ.png
+
+    เพิ่งกดเปลี่ยนชื่อหรือเพิ่งเปิด Pages (ยังอัปเดตไม่เสร็จ):
+
+        หลังกด Commit changes หรือ Save ในหน้า Pages ให้รอประมาณ 1–2 นาที แล้วกด Ctrl + F5 (รีเฟรชล้างแคช)
+
+        ดูสถานะได้ในแท็บ Actions ด้านบน ถ้าขึ้นจุดสีเหลืองแสดงว่ากำลังอัปโหลดขึ้นเว็บอยู่ รอจนเป็นเครื่องหมายถูกสีเขียวครับ
+
+    ตัวพิมพ์เล็ก-ใหญ่ในชื่อลิงก์ไม่ตรง:
+
+        ตรวจสอบว่าลิงก์ใช้ Anyware-music (ตัว A พิมพ์ใหญ่) ตรงกับชื่อ Repository บน GitHub ครับ
+    ภาพ.png
+
+เจอจุดที่ทำให้ยังขึ้น 404 แล้วครับ ในภาพไฟล์ถูกเปลี่ยนเป็น Index.html (ตัว I พิมพ์ใหญ่) และด้านบนยังมีจุดสีเหลืองกำลัง build อยู่ (เพิ่ง commit 29 วินาทีก่อน) ซึ่ง GitHub Pages จะมองหา index.html ตัวพิมพ์เล็กเป็นหลัก
+   
+ภาพ.png
+1
+เปลี่ยนชื่อไฟล์จาก Index.html เป็น index.html
+30 วินาที
+
+คลิกที่ชื่อไฟล์ Index.html → กดไอคอนรูปดินสอ (Edit this file) มุมขวาบนของกรอบโค้ด → แก้ชื่อไฟล์ด้านบนเป็น index.html (ตัว i เล็กทั้งหมด) → กด Commit changes... แล้วกดยืนยัน
+Verification: ในแท็บ Code รายชื่อไฟล์ต้องขึ้นเป็น index.html ตัวพิมพ์เล็กทั้งหมด
+2
+รอการ Deploy ให้เสร็จสมบูรณ์
+1 นาที
+
+ดูที่ด้านขวาใต้ Deployments หรือกดแท็บ Actions ด้านบน แล้วรอจนสถานะเปลี่ยนจากจุดสีเหลืองเป็นเครื่องหมายถูกสีเขียว
+Verification: ล่าสุดของ workflow pages build and deployment แสดงสีเขียวสำเร็จ (ไม่มีจุดเหลืองหมุนค้าง)
+3
+เปิดลิงก์เว็บและล้างแคช
+30 วินาที
+
+เปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แล้วกด Ctrl + F5 (หรือเปิดในหน้าต่างไม่ระบุตัวตน)
+Verification: หน้าเว็บ Anyware music โหลดขึ้นมาพร้อมแถบห้องและปุ่ม Host/Guest
+เผื่ออยากเปิดลิงก์จากใน GitHub เลย
+
+    ในหน้า Code ฝั่งขวาตรง Deployments (เห็น github-pages อยู่แล้ว) สามารถคลิกเข้าไปดู URL ที่ระบบสร้างไว้ตรง ๆ ได้เลยครับ
+
+ภาพ.png
+
+ฉันเปลี่ยนเป็น index.html ตัวเล็กและรอ Actions เขียวแล้ว แต่ลิงก์ GitHub Pages ยังขึ้น 404 ต้องเช็กอะไรต่อ
+
+หากเปลี่ยนชื่อไฟล์เป็น index.html ตัวเล็กและรอบิลด์ใน Actions เขียวแล้วแต่ยังขึ้น 404 จุดที่ต้องเช็กต่อมี 4 อย่างหลัก ๆ คือตำแหน่งไฟล์ในโฟลเดอร์, การตั้งค่า Branch ของ Pages, ลิงก์ URL ให้ตรงตัวพิมพ์เล็ก-ใหญ่ และแคชของเบราว์เซอร์
+   
+ภาพ.png
+1
+ตรวจตำแหน่งไฟล์ index.html
+30 วินาที
+
+เข้าแท็บ Code ของ Repository Anyware-music แล้วดูว่า index.html อยู่ที่รูท (หน้าแรกของ repo) ไม่ได้หลุดเข้าไปอยู่ในโฟลเดอร์ย่อย
+Verification: เปิด URL [https://github.com/olewras1000-droid/Anyware-music/blob/main/index.html](https://github.com/olewras1000-droid/Anyware-music/blob/main/index.html) แล้วเห็นโค้ดไฟล์โดยตรง
+2
+ตรวจการตั้งค่า Branch ใน Pages
+30 วินาที
+
+ไปที่ Settings → Pages → Build and deployment แล้วดูว่า Branch ชี้ไปที่ main และโฟลเดอร์ / (root) รวมถึงตรวจ URL ที่แสดงอยู่บนหน้า Pages จริง ๆ
+Verification: มีข้อความแจ้งว่าเว็บไซต์เผยแพร่แล้วและกดเปิดลิงก์จากหน้านี้ได้โดยตรง
+3
+ตรวจตัวพิมพ์ในลิงก์และลองเปิดไฟล์ตรง
+30 วินาที
+
+เทียบลิงก์ที่เปิดกับชื่อ Repository (Anyware-music ขึ้นต้นด้วย A พิมพ์ใหญ่) และลองเปิด [https://olewras1000-droid.github.io/Anyware-music/index.html](https://olewras1000-droid.github.io/Anyware-music/index.html)
+Verification: หน้าเว็บโหลดขึ้นมาแทนหน้า 404
+4
+ล้างแคชหรือเปิดหน้าต่างไม่ระบุตัวตน
+30 วินาที
+
+กด Ctrl + F5 (หรือ Cmd + Shift + R) หรือเปิดลิงก์ในหน้าต่าง Incognito / Private เพื่อตัดแคช 404 เก่าออก
+Verification: เห็นหัวข้อ Anyware music และแถบเลือกโหมด Host / Guest
+เช็กจุดพบบ่อยเพิ่มเติม
+
+    ถ้าไฟล์มีนามสกุลซ้อนหรือชื่อผิด: บนหน้า Code ชื่อต้องเป็น index.html เป๊ะ ไม่ใช่ index.html.txt หรือ index.html.html
+       
+    ภาพ.png
+
+    ถ้าใช้ custom domain หรือ DNS: ให้ดูใน Settings > Pages ว่ามีแจ้งเตือน DNS/HTTPS ค้างอยู่ไหม
+
+    แนบรูปเพิ่มได้: หากยังไม่หาย ให้ถ่ายภาพหน้า Settings > Pages และหน้า Actions ล่าสุดมาดูต่อจะชี้จุดได้ตรงขึ้นครับ
+
+เอาใหม่แต่ต้นเลย
+
+เริ่มตั้งค่า Anyware music บน GitHub Pages ใหม่ตั้งแต่ต้นได้ทันที โดยลบไฟล์เก่าที่ค้างอยู่แล้วอัปโหลด index.html ตัวพิมพ์เล็กเข้าที่ root ของ Repository Anyware-music แล้วเปิด Pages ให้ตรง branch main ครับ
+   
+ภาพ.png
+1
+เข้า Repository แล้วลบไฟล์เดิมทิ้งให้สะอาด
+1 นาที
+
+เปิด [https://github.com/olewras1000-droid/Anyware-music](https://github.com/olewras1000-droid/Anyware-music) ที่แท็บ Code แล้วคลิกไฟล์ที่ค้างอยู่ (Index.html หรือ anyware_music.html) จากนั้นกดเมนู ... มุมขวาบนของกรอบไฟล์ แล้วเลือก Delete file และกด Commit changes
+Verification: หน้าแรกของ Repository ไม่มีไฟล์ HTML เก่าค้างอยู่
+2
+อัปโหลดไฟล์ใหม่ชื่อ index.html
+1 นาที
+
+ในเครื่องให้ตั้งชื่อไฟล์เว็บเป็น index.html (ตัวพิมพ์เล็กทั้งหมด) แล้วที่หน้า Code บน GitHub กด Add file > Upload files ลากไฟล์วาง และกด Commit changes
+Verification: รายชื่อไฟล์หน้าแรกแสดง index.html อยู่ตรง root (ไม่อยู่ในโฟลเดอร์ย่อย)
+3
+ตั้งค่า GitHub Pages ให้ชี้ไปที่ main
+1–2 นาที
+
+ไปที่ Settings > Pages > Build and deployment ตั้ง Source เป็น Deploy from a branch, Branch เป็น main และโฟลเดอร์ / (root) แล้วกด Save จากนั้นรอให้แท็บ Actions ขึ้นเครื่องหมายถูกสีเขียว
+Verification: ด้านบนหน้า Pages มีลิงก์ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แสดงอยู่
+4
+เปิดเว็บและต่อ Firebase Realtime Database
+2 นาที
+
+เปิดลิงก์ที่ได้ในแท็บไม่ระบุตัวตน (กด Ctrl + F5 หากเคยติด 404) กด ตั้งค่าออนไลน์ (Firebase) แล้ววาง firebaseConfig ที่มี databaseURL เพื่อซิงค์คิวเพลงข้ามเครื่อง
+Verification: หน้า Anyware music โหลดขึ้นมาและจุดสถานะมุมซ้ายบนเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase)
+
+ตอนนี้อยู่หน้านี้
+
+ตอนนี้หน้า Repository Anyware-music ว่างสะอาดพร้อมเริ่มใหม่แล้วครับ (ลบ index.html เก่าออกไปแล้ว และฝั่งขวามี Deployments: github-pages เปิดรออยู่แล้ว)
+   
+ภาพ.png
+
+ทำตาม 3 ขั้นตอนนี้จากหน้าจอปัจจุบันได้เลยครับ:
+1
+สร้างไฟล์ index.html ใหม่โดยตรง
+1 นาที
+
+กดปุ่ม Add file (อยู่ข้างปุ่มสีเขียว <> Code) แล้วเลือก Create new file → ตั้งชื่อไฟล์ช่องด้านบนเป็น index.html (ตัวพิมพ์เล็กทั้งหมด) → คัดลอกโค้ดทั้งหมดจากไฟล์ anyware_music.html มาวางในช่องเนื้อหา
+Verification: ช่องชื่อไฟล์ด้านบนแสดง Anyware-music / index.html และมีโค้ดขึ้นต้นด้วย <!DOCTYPE html> อยู่ข้างใน
+2
+บันทึกไฟล์ขึ้น GitHub
+30 วินาที
+
+กดปุ่มสีเขียว Commit changes... มุมขวาบน แล้วกดปุ่มยืนยัน Commit changes ในหน้าต่างที่เด้งขึ้นมา
+Verification: กลับไปที่หน้า Code จะเห็นไฟล์ index.html ปรากฏอยู่ตรงกลางหน้า
+3
+รออัปเดตแล้วกดเปิดลิงก์จาก Deployments
+1–2 นาที
+
+รอประมาณ 1 นาทีให้จุดสีเหลืองเปลี่ยนเป็นเครื่องหมายถูกสีเขียว จากนั้นคลิกคำว่า github-pages ฝั่งขวาใต้หัวข้อ Deployments แล้วกดลิงก์ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) (กด Ctrl + F5 หากยังจำหน้า 404 เก่า)
+Verification: หน้าเว็บ Anyware music โหลดขึ้นมาพร้อมแถบห้องและปุ่มสลับโหมด Host / Guest
+
+จะออนไลน์ยังไง
+
+ตอนนี้บนหน้าเว็บ GitHub ของคุณ (Anyware-music) ยังไม่มีไฟล์อยู่ข้างใน เพราะเพิ่งลบไฟล์เก่าออกไปครับ — แต่เนื่องจากคุณเปิด GitHub Pages รอไว้แล้ว (เห็นเมนู github-pages ฝั่งขวา) แค่ใส่ไฟล์กลับเข้าไปเว็บก็จะออนไลน์ทันทีเลยครับ
+   
+ภาพ.png
+
+ทำตาม 3 ขั้นตอนสั้น ๆ นี้จากหน้าจอที่คุณอยู่ได้เลย:
+1
+อัปโหลดไฟล์ index.html กลับเข้าไป
+1 นาที
+
+ที่หน้า Anyware-music กดปุ่ม Add file (อยู่ข้างปุ่มสีเขียว <> Code) แล้วเลือก Upload files จากนั้นลากไฟล์ anyware_music.html ที่เปลี่ยนชื่อเป็น index.html (ตัวพิมพ์เล็กทั้งหมด) ไปวาง
+Verification: ช่องด้านล่างแสดงชื่อไฟล์ index.html เตรียมพร้อมอัปโหลด
+2
+กดบันทึกไฟล์ขึ้นระบบ
+30 วินาที
+
+เลื่อนลงมาด้านล่างสุดแล้วกดปุ่มสีเขียว Commit changes
+Verification: พอกลับมาหน้า Code จะเห็นไฟล์ index.html โผล่อยู่ตรงกลางหน้าเว็บ
+3
+รอไฟเขียวแล้วเปิดลิงก์ออนไลน์
+1 นาที
+
+รอประมาณ 1 นาทีจนจุดสีเหลืองข้างบนเปลี่ยนเป็นเครื่องหมายถูกสีเขียว จากนั้นกดที่ github-pages ฝั่งขวา (ใต้หัวข้อ Deployments) แล้วกดเปิดลิงก์ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/)
+Verification: หน้าเว็บ Anyware music โหลดขึ้นมาพร้อมใช้งาน (ถ้ายังจำหน้า 404 เดิม ให้กด Ctrl + F5)
+เผื่ออยากให้เพื่อนคนละวงเน็ตส่งเพลงเข้าคิวเดียวกันได้
+
+พอเปิดลิงก์เว็บขึ้นมาได้แล้ว กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบนของเว็บ Anyware music แล้ววางค่า firebaseConfig (ที่มี databaseURL) จาก Firebase Console ลงไปครับ จุดสถานะมุมซ้ายบนจะเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase)
+
+ส่งเพลงแล้วไม่ไป
+
+สาเหตุที่ส่งเพลงข้ามเครื่องแล้วไม่ไป เกิดจากหน้าต่าง ตั้งค่าออนไลน์ (Firebase) บันทึกค่าไม่สำเร็จเพราะแจ้ง "รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง"
+ ทำให้แอปยังอยู่ในโหมดทดสอบในเครื่อง (ซิงค์ได้เฉพาะคนละแท็บในเบราว์เซอร์เดียวกัน ไม่ข้ามเครื่อง)
+   
+anyware_music.html+ 2
+1
+แปลงโค้ดจาก Firebase ให้เป็น JSON ที่ถูกต้อง
+1 นาที
+
+ใน Firebase Console ตอนก๊อปมา มักเป็น JavaScript (const firebaseConfig = { apiKey: "...", ... };) ซึ่งใช้ไม่ได้โดยตรง ต้องลบ const firebaseConfig = และ ; ออก แล้วใส่เครื่องหมายคำพูดคู่ " ครอบชื่อคีย์ทุกตัว (ยกเว้นตัวเลข/บูลีน) และห้ามมีคอมม่า , เกินตัวสุดท้าย
+Verification: ข้อความเริ่มต้นและปิดท้ายต้องเป็น { และ } เท่านั้น
+2
+ตรวจว่ามี databaseURL และบันทึกใหม่
+30 วินาที
+
+เปิดปุ่ม ตั้งค่าออนไลน์ (Firebase) วางโค้ดที่แปลงแล้ว (ต้องมี databaseURL ของ Realtime Database) แล้วกด บันทึกและเชื่อมต่อ
+Verification: หน้าต่างปิดลงพร้อมแจ้งบันทึกสำเร็จและรีโหลดหน้าเว็บ ไม่เด้งแถบแจ้งเตือน JSON ผิดอีก
+3
+เช็กสถานะออนไลน์และลองส่งเพลง
+30 วินาที
+
+ดูจุดสถานะใต้ชื่อ Anyware music มุมซ้ายบน แล้วลองเปิดลิงก์ Guest บนอีกเครื่องเพื่อส่ง 1 เพลง
+Verification: จุดเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase) และเพลงเด้งขึ้นทั้งฝั่ง Guest และ Host
+ตัวอย่างรูปแบบที่วางในช่อง Firebase ได้เลย
+JSON
+Tree
+Code
+
+{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "databaseURL": "https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "your-app",
+  "storageBucket": "your-app.firebasestorage.app",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}
+
+ต้องเขียนว่ายังไง
+
+ในช่องนั้นต้องแทนที่ค่าตัวอย่าง ("..." และ your-project) ด้วย ข้อมูลจริงจากโปรเจกต์ Firebase ของคุณเอง ห้ามพิมพ์ ... ทิ้งไว้ครับ เพราะในโค้ดแอปจะเช็กว่ามี databaseURL หรือไม่ และส่งต่อให้ firebase.initializeApp()
+   
+anyware_music.html+ 1
+วิธีเอาค่าจริงมาใส่
+
+    เข้า Firebase Console → เลือกโปรเจกต์ของคุณ → กดไอคอนเฟือง (Project settings) → เลื่อนลงไปที่ Your apps (เว็บแอป) แล้วก๊อปค่า apiKey, authDomain, projectId
+
+    ไปที่เมนู Build → Realtime Database (ถ้ายังไม่เคยสร้าง ให้กด Create database ก่อน) แล้วก๊อป URL ของฐานข้อมูลมาใส่ใน databaseURL
+
+    วางลงในช่องนั้นตามรูปแบบนี้ (คงเครื่องหมายคำพูดคู่ " และห้ามมีคอมม่าท้ายบรรทัดสุดท้าย):
+
+JSON
+Tree
+Code
+
+{
+  "apiKey": "AIzaSy...",
+  "authDomain": "ชื่อโปรเจกต์ของคุณ.firebaseapp.com",
+  "databaseURL": "https://ชื่อโปรเจกต์ของคุณ-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "ชื่อโปรเจกต์ของคุณ"
+}
+
+จุดที่พบบ่อยถ้ายังบันทึกไม่ผ่าน
+
+    เผลอวาง const firebaseConfig = หรือ ; ติดมาด้วย
+
+    ลืมใส่ " ครอบค่า หรือใส่ , เกินหลังบรรทัด "projectId"
+
+    ยังไม่ได้สร้าง Realtime Database จึงไม่มี databaseURL จริง (ถ้ายังไม่อยากสมัคร Firebase ตอนนี้ ให้กด ล้างค่า (ใช้โหมดในเครื่อง) แล้วทดสอบด้วยการเปิด 2 แท็บในเครื่องเดียวกันแทน)
+       
+    anyware_music.html+ 1
+
+ส่งไม่ไป
+
+จุดสถานะขึ้น ออนไลน์ (Firebase) สีเขียวแล้ว และดึงชื่อเพลง Sun Rai - San Francisco Street ได้ถูกต้อง แต่ปุ่มค้างอยู่ที่ กำลังส่งเพลง... และคิวเป็น 0 แปลว่าการเชื่อมต่อ Firebase สำเร็จแต่ การเขียนข้อมูล (Write) ถูกปฏิเสธหรือค้างที่ Realtime Database Rules / ลิงก์ที่ติดพารามิเตอร์ list= / start_radio=
+1
+แก้ Realtime Database Rules ใน Firebase Console
+1 นาที
+
+เข้า Firebase Console → เลือกโปรเจกต์ → Build → Realtime Database → แท็บ Rules แล้วตั้งค่าชั่วคราวให้ห้องอ่าน-เขียนได้ก่อน (ถ้ายังล็อกเป็น false ไว้ ปุ่มจะค้างที่ กำลังส่งเพลง...):
+JSON
+Tree
+Code
+
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+กด Publish
+Verification: ขึ้นแถบแจ้งเตือนเผยแพร่ Rules สำเร็จ และไม่มีแบนเนอร์เตือนสิทธิ์ในหน้าฐานข้อมูล
+2
+ลองส่งลิงก์ YouTube แบบสะอาดไม่ติด radio
+30 วินาที
+
+ในช่องลิงก์เพลง YouTube ของคุณมี &list=RD9zEl-FQLI4A&start_radio=1 ติดอยู่ ให้ลองส่งลิงก์สั้นแบบ [https://youtu.be/9zEl-FQLI4A](https://youtu.be/9zEl-FQLI4A) หรือ [https://www.youtube.com/watch?v=9zEl-FQLI4A](https://www.youtube.com/watch?v=9zEl-FQLI4A)
+Verification: ปุ่มกลับเป็น ส่งเพลงเข้าคิว ภายใน 1–2 วินาที และตัวเลขข้าง คิวเพลงปัจจุบัน เปลี่ยนจาก 0 เป็น 1
+3
+ดู Error จริงใน Console ถ้ายังค้าง
+30 วินาที
+
+กด F12 (หรือคลิกขวา → Inspect) → แท็บ Console แล้วลองกดส่งอีก 1 ครั้ง เพื่อดูข้อความแดง เช่น PERMISSION_DENIED
+Verification: เห็นรหัสข้อผิดพลาดชัดเจนว่าติดที่สิทธิ์ฐานข้อมูลหรือเครือข่าย/บล็อกสคริปต์
+จุดเช็กเพิ่มเติมถ้ายังส่งไม่ไป
+
+    เช็กห้องตรงกัน: ฝั่ง Host และ Guest ต้องอยู่รหัสห้องเดียวกัน (6PUTNS) และเปิดโหมด Guest (ส่งเพลง) ในห้องนั้นจริง ๆ
+
+    VPN / AdBlock: ลองปิด VPN หรือตัวบล็อกโฆษณาชั่วคราว เพราะบางตัวบล็อกคำขอไป *.firebasedatabase.app
+
+    แนบเพิ่มได้: ถ้ายังค้าง ให้ถ่ายภาพแท็บ Console ตอนกดส่ง หรือหน้า Rules ใน Firebase มาดูต่อครับ
+
+ตรงไหน
+
+หน้าที่คุณเปิดอยู่ตอนนี้คือ GitHub Pages ([github.com/olewras1000-droid/Anyware-music/settings/pages](https://github.com/olewras1000-droid/Anyware-music/settings/pages)) ซึ่งใช้สำหรับโฮสต์หน้าเว็บอย่างเดียวครับ และตอนนี้เว็บของคุณออนไลน์เรียบร้อยแล้ว (Your site is live at [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/))
+
+เมนูตั้งค่า Rules จะไม่ได้อยู่บน GitHub แต่อยู่คนละเว็บคือ Firebase Console ครับ
+1
+เปิดเว็บ Firebase Console ในแท็บใหม่
+30 วินาที
+
+เปิดแท็บใหม่แล้วพิมพ์เข้าเว็บ [https://console.firebase.google.com/](https://console.firebase.google.com/) จากนั้นคลิกเข้าโปรเจกต์ Anyware music ของคุณ
+Verification: เห็นชื่อโปรเจกต์และเมนูด้านซ้ายของ Firebase
+2
+เข้าเมนู Realtime Database
+30 วินาที
+
+มองที่เมนูด้านซ้าย กด Build → เลือก Realtime Database
+Verification: เห็นหน้าข้อมูลฐานข้อมูลและแท็บย่อยด้านบน เช่น Data, Rules, Backups, Usage
+3
+เปลี่ยนสิทธิ์ในแท็บ Rules
+30 วินาที
+
+คลิกแท็บ Rules ด้านบน แล้วแก้โค้ดให้เป็นตามนี้ จากนั้นกดปุ่ม Publish:
+JSON
+Tree
+Code
+
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+Verification: มีข้อความยืนยันเผยแพร่ Rules สำเร็จ
+
+ขอลิงค์เข้า
+
+ลิงก์เข้าใช้งานหลักของ Anyware music บน GitHub Pages คือ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) ส่วนหน้าตั้งค่าฐานข้อมูลสำหรับแก้ Rules คือ [https://console.firebase.google.com/](https://console.firebase.google.com/)
+
+    หน้าเว็บ Anyware music (Host / Guest): [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/)
+
+    หน้าจัดการฐานข้อมูล Firebase: [https://console.firebase.google.com/](https://console.firebase.google.com/)
+
+    หน้า Repository บน GitHub: [https://github.com/olewras1000-droid/Anyware-music](https://github.com/olewras1000-droid/Anyware-music)
+
+หากเข้าหน้าเว็บแล้วยังจำหน้า 404 เก่า ให้กด Ctrl + F5 เพื่อรีเฟรชล้างแคช
+
+จะทำให้ออนไลน์ตอนนี้มันส่งแล้วไม่ไป
+
+จุดที่ทำให้ส่งเพลงแล้วไม่ไปในตอนนี้น่าจะอยู่ที่ Firebase Realtime Database Rules หรือ โครงสร้างข้อมูลห้อง (6PUTNS) ที่บล็อกการเขียนข้อมูลอยู่ แม้หน้าเว็บจะขึ้น ออนไลน์ (Firebase) แล้วก็ตาม
+1
+เปิดสิทธิ์เขียนใน Firebase Rules
+1 นาที
+
+เข้า [https://console.firebase.google.com/](https://console.firebase.google.com/) → เลือกโปรเจกต์ → Build → Realtime Database → แท็บ Rules แล้ววางค่านี้แล้วกด Publish:
+JSON
+Tree
+Code
+
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+Verification: หน้า Rules แสดงสถานะเผยแพร่สำเร็จและไม่มีข้อความเตือนสีแดง
+2
+ตรวจรหัสห้องและลิงก์เพลงให้ตรงกัน
+30 วินาที
+
+เปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) ทั้งฝั่ง Host และ Guest ให้อยู่รหัสห้องเดียวกัน แล้วลองส่งลิงก์สั้นแบบ [https://youtu.be/9zEl-FQLI4A](https://youtu.be/9zEl-FQLI4A) (ตัด &list= และ &start_radio= ออก)
+Verification: ปุ่มหยุดค้างที่ กำลังส่งเพลง... และตัวเลขคิวเปลี่ยนจาก 0 เป็น 1
+3
+ตรวจ Error จริงใน Console
+30 วินาที
+
+กด F12 → แท็บ Console แล้วกดส่งเพลง 1 ครั้ง เพื่อดูข้อความแดง (เช่น PERMISSION_DENIED หรือ Network Error) พร้อมลองปิด VPN/AdBlock ชั่วคราว
+Verification: เห็นรหัสข้อผิดพลาดชัดเจนว่าติดที่สิทธิ์ฐานข้อมูลหรือเครือข่าย
+
+ถ้ายังค้างอยู่ ให้แนบรูปหน้า Console ตอนกดส่งเพลงหรือหน้า Data / Rules ของ Realtime Database มาดูต่อได้เลยครับ
+
+ไปตรงไหน
+
+ไปที่หน้า Firebase Console ([https://console.firebase.google.com/](https://console.firebase.google.com/)) แล้วเปิดแท็บ Rules ของ Realtime Database เพื่อเช็กว่าสิทธิ์เขียนข้อมูลถูกบล็อกอยู่ไหม
+.   
+ภาพ.png
+1
+เข้า Firebase Console
+30 วินาที
+
+เปิดแท็บใหม่แล้วไปที่ [https://console.firebase.google.com/](https://console.firebase.google.com/) จากนั้นคลิกเลือกโปรเจกต์ของ Anyware music.
+Verification: หน้าเว็บแสดงชื่อโปรเจกต์และแถบเมนูด้านซ้าย
+2
+เปิด Realtime Database
+30 วินาที
+
+Rules">
+ที่เมนูซ้ายกด Build → Realtime Database → กดแท็บ Rules ด้านบน.
+Verification: เห็นกรอบโค้ด JSON ที่มี "rules" อยู่ตรงกลางหน้า
+3
+แก้สิทธิ์ชั่วคราวแล้วกด Publish
+30 วินาที
+
+เปลี่ยนเป็น "read": true และ "write": true แล้วกดปุ่ม Publish จากนั้นกลับไปที่หน้า [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แล้วลองส่งเพลงใหม่.
+Verification: ปุ่มไม่ค้างที่ กำลังส่งเพลง... และคิวเปลี่ยนเป็น 1
+
+ถ้าเปิดหน้า Firebase แล้วไม่เห็นเมนู Realtime Database หรือแนบรูปหน้าจอตอนกดส่ง (รวมถึงแท็บ Console จาก F12) มาดูต่อได้ครับ
+
+ในหน้า Firebase Console ตอนนี้คุณมีโปรเจกต์ CK25 (ck25-8d89e) อยู่ฝั่งขวา ให้คลิกเข้าไปเพื่อเปิดสิทธิ์การอ่าน-เขียนของ Realtime Database ตามขั้นตอนนี้ครับ
+   
+ภาพ.png
+1
+เปิดโปรเจกต์ CK25
+10 วินาที
+
+คลิกที่กล่องโปรเจกต์ CK25 (ck25-8d89e) ทางฝั่งขวาของหน้าจอ
+Verification: หน้าเว็บเปลี่ยนเข้าไปยังหน้าจัดการโปรเจกต์ CK25 และแสดงแถบเมนูด้านซ้าย
+2
+เข้าไปที่เมนู Realtime Database
+20 วินาที
+
+ที่เมนูด้านซ้าย กดขยาย Build แล้วเลือก Realtime Database (หากไม่เห็น ให้ดูในหัวข้อ All products)
+Verification: เห็นหน้าฐานข้อมูลที่มีแท็บย่อยด้านบน ได้แก่ Data, Rules, Backups, Usage
+3
+แก้สิทธิ์ในแท็บ Rules และกด Publish
+30 วินาที
+
+คลิกแท็บ Rules ด้านบน เปลี่ยนค่าเป็น true ทั้งคู่ตามโค้ดตัวอย่างด้านล่าง จากนั้นกดปุ่ม Publish
+Verification: ขึ้นแถบแจ้งเตือนสีเขียวว่าเผยแพร่ Rules สำเร็จ
+4
+กลับไปลองส่งเพลงใหม่
+20 วินาที
+
+สลับกลับไปแท็บเว็บ Anyware music รีเฟรชหน้าเว็บ 1 ครั้ง แล้วลองกดส่งเพลงเข้าคิวอีกครั้ง
+Verification: ปุ่มไม่ค้างที่ กำลังส่งเพลง... และตัวเลขคิวเพลงเปลี่ยนจาก 0 เป็น 1
+
+โค้ดสำหรับวางแทนที่ในแท็บ Rules:
+JSON
+Tree
+Code
+
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+หากเข้าไปใน CK25 แล้วไม่เห็นเมนู Realtime Database หรือยังติดปัญหา ให้ถ่ายภาพหน้าจอถัดไปส่งมาได้เลยครับ
+
+ตอนนี้คุณเข้ามาอยู่ในหน้าโปรเจกต์ CK25 เรียบร้อยแล้ว แต่แถบเมนูด้านซ้ายถูกซ่อนอยู่และยังไม่ได้เพิ่ม Web app ให้กดสร้างและเปิดใช้ Realtime Database ตามขั้นตอนนี้ครับ
+1
+เปิดแถบเมนูด้านซ้ายแล้วเข้า Realtime Database
+15 วินาที
+
+ให้กดขยายแถบเมนูด้านซ้าย (หรือหากหาไม่เจอ ให้กดเข้าไปที่กล่อง Build a backend บนหน้าจอ หรือเลื่อนเมาส์ชิดขอบซ้าย) จากนั้นเลือก Build → Realtime Database
+Verification: หน้าเว็บเปลี่ยนไปที่หน้า Realtime Database (ถ้ายังไม่เคยสร้าง จะมีปุ่ม Create Database ให้กดสร้าง)
+2
+ตั้งค่า Rules เป็น true และกด Publish
+30 วินาที
+
+คลิกแท็บ Rules ด้านบน แล้วแทนที่โค้ดทั้งหมดด้วยโค้ดด้านล่าง จากนั้นกดปุ่ม Publish
+Verification: ขึ้นแถบแจ้งเตือนสีเขียวว่าเผยแพร่ Rules สำเร็จ
+3
+กลับไปลองส่งเพลงใหม่ใน Anyware music
+30 วินาที
+
+สลับกลับไปที่แท็บเว็บ Anyware music รีเฟรชหน้าเว็บ 1 ครั้ง แล้วลองกดส่งเพลงเข้าคิวอีกครั้ง
+Verification: ปุ่มไม่ค้างที่ กำลังส่งเพลง... และตัวเลขคิวเพลงเปลี่ยนจาก 0 เป็น 1
+
+โค้ดสำหรับวางแทนที่ในแท็บ Rules:
+JSON
+Tree
+Code
+
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+เจอต้นเหตุชัดเจนแล้วครับ ในภาพหน้า Realtime Database > Rules ของโปรเจกต์ CK25 มีแถบสีน้ำเงินแจ้งว่า Default security rules are locked from access และค่าข้างในถูกตั้งเป็น false ทั้งคู่ นั่นจึงทำให้เว็บ Anyware music อ่านและส่งเพลงเข้าคิวไม่ได้ (ค้างอยู่ที่ กำลังส่งเพลง...)
+   
+ภาพ.png
+1
+แก้คำว่า false เป็น true ทั้งสองบรรทัด
+15 วินาที
+
+ในกล่องโค้ดบรรทัดที่ 3 และ 4 ให้ลบคำว่า false ออกแล้วพิมพ์เป็น true ทั้งคู่ (คงเครื่องหมาย : และ , ไว้เหมือนเดิม)
+Verification: ข้อความในกรอบโค้ดแสดงเป็น ".read": true, และ ".write": true
+2
+กดปุ่ม Publish เพื่อบันทึก
+10 วินาที
+
+เมื่อแก้เสร็จแล้ว จะมีปุ่มสีน้ำเงิน Publish โผล่ขึ้นมาตรงแถบแจ้งเตือนด้านบนหรือมุมขวา ให้คลิกกดบันทึก
+Verification: มีข้อความยืนยันสีเขียวแจ้งว่าเผยแพร่ Rules สำเร็จ
+3
+กลับไปลองส่งเพลงใน Anyware music
+20 วินาที
+
+สลับกลับไปที่แท็บเว็บ Anyware music กดรีเฟรชหน้าเว็บ 1 ครั้ง แล้วลองส่งเพลงเข้าคิวอีกครั้ง (ทั้งฝั่ง Host และ Guest ต้องใช้รหัสห้องเดียวกัน)
+Verification: ปุ่มไม่ค้างที่ กำลังส่งเพลง... และตัวเลขข้าง คิวเพลงปัจจุบัน เปลี่ยนจาก 0 เป็น 1
+
+แถบสีแดง Your security rules are defined as public, so anyone can steal, modify, or delete data in your database เป็น ข้อความแจ้งเตือนความปลอดภัยปกติ ของ Firebase ครับ แปลว่าคุณเปิดสิทธิ์ true ทั้งอ่านและเขียนสำเร็จแล้ว ไม่ใช่ error ที่ทำให้ระบบพัง
+
+ตอนนี้คุณสามารถทดสอบส่งเพลงเข้าคิวได้เลยครับ:
+1
+กลับไปที่หน้าเว็บ Anyware music
+10 วินาที
+
+สลับแท็บกลับไปที่ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แล้วกดรีเฟรชหน้าเว็บ 1 ครั้ง (ทั้งฝั่ง Host และ Guest)
+Verification: หน้าเว็บโหลดขึ้นมาพร้อมจุดสถานะสีเขียว ออนไลน์ (Firebase)
+2
+ลองส่งเพลงเข้าคิว
+20 วินาที
+
+ในโหมด Guest (ส่งเพลง) ตรวจสอบว่ารหัสห้องตรงกับฝั่ง Host แล้วลองวางลิงก์ YouTube และกดส่งเพลง
+Verification: ปุ่มไม่ค้างที่ กำลังส่งเพลง... และตัวเลขข้าง คิวเพลงปัจจุบัน เปลี่ยนจาก 0 เป็น 1 ทั้งสองฝั่ง
+
+    คำแนะนำเรื่องความปลอดภัย (ทำหลังทดสอบผ่านได้): หากใช้งานแค่ชั่วคราวกับเพื่อน แถบนี้สามารถกด Dismiss ผ่านไปได้ก่อนครับ แต่ถ้าจะใช้งานระยะยาว แนะนำให้จำกัดสิทธิ์ไว้เฉพาะโหนดห้องเพลงแทนการเปิดทั้งฐานข้อมูล
+
+ไม่ได้ในนี้ต้องเชื่อมอะไรกันก่อนไหม
+
+ในฝั่ง Firebase ไม่ต้องเชื่อมบริการอื่นเพิ่มแล้วครับ (แค่มี Realtime Database และเปิด Rules เป็น true ทั้งคู่ก็เพียงพอสำหรับให้แอปคุยกันได้)
+
+หากยังส่งเพลงไม่ไป สิ่งที่ต้องเชื่อมหรือเช็กให้ตรงกันมี 3 จุดนี้ ครับ:
+1
+เช็กว่า databaseURL ในเว็บตรงกับของโปรเจกต์ CK25
+30 วินาที
+
+ในหน้าเว็บ Anyware music กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบน แล้วตรวจดูว่า databaseURL ตรงกับลิงก์บนหน้า Realtime Database ของโปรเจกต์ CK25 เป๊ะหรือไม่ ([https://ck25-8d89e-default-rtdb.firebaseio.com](https://ck25-8d89e-default-rtdb.firebaseio.com))
+Verification: ขึ้นจุดสีเขียว ออนไลน์ (Firebase) โดยไม่มี Error สีแดงเมื่อกด F12 > Console
+2
+ฝั่ง Host และ Guest ต้องวาง Config เดียวกันและอยู่ห้องเดียวกัน
+30 วินาที
+
+ค่าตั้งค่า Firebase จะถูกเก็บไว้ในเบราว์เซอร์ของแต่ละเครื่องเท่านั้น ดังนั้นถ้าเปิดด้วยมือถืออีกเครื่อง ต้องกด ตั้งค่าออนไลน์ (Firebase) แล้ววาง JSON ชุดเดียวกัน รวมถึงใช้รหัสห้องเดียวกันเป๊ะ (เช่น 6PUTNS)
+Verification: ทั้งสองเครื่องแสดงรหัสห้องตรงกันและจุดสถานะเป็นสีเขียว ออนไลน์ (Firebase) ทั้งคู่
+3
+เช็กข้อมูลจริงในแท็บ Data ของ Firebase
+30 วินาที
+
+ลองกดส่งเพลง 1 ครั้ง แล้วสลับไปดูแท็บ Data (ข้างแท็บ Rules) ในหน้า Realtime Database ของ Firebase ว่ามีโฟลเดอร์ห้อง (rooms/6PUTNS) โผล่ขึ้นมาหรือไม่
+Verification: หากมีข้อมูลโผล่ในแท็บ Data แปลว่าส่งเข้าฐานข้อมูลสำเร็จแล้ว แต่ถ้าหน้า Data ว่างเปล่า แปลว่าติดที่ Console Error ตอนส่งเพลงในฝั่งหน้าเว็บครับ
+
+ถ้าเช็กแล้วหน้า Data ใน Firebase ยังว่างเปล่าอยู่ รบกวนกด F12 เลือกแท็บ Console ตอนกดส่งเพลง แล้วแคปข้อความสีแดงที่เด้งขึ้นมาส่งมาดูครับ จะได้ชี้จุดแก้ได้ตรงที่สุด
+
+ส่งไม่ไป
+
+ถ้าแก้ Rules เป็น true แล้วส่งเพลงยังค้างอยู่ที่ กำลังส่งเพลง... ให้เช็ก 3 จุดนี้ตามลำดับ เพราะมักเกิดจาก รหัสห้องไม่ตรงกัน, ลิงก์ที่ส่งมีพารามิเตอร์ยาวติดมา, หรือ เบราว์เซอร์/VPN บล็อกคำขอไป Firebase
+1
+เช็กว่าเปิดใช้ Realtime Database จริงและตรงกับ URL ในเว็บ
+20 วินาที
+
+ในหน้าเว็บ Anyware music กดปุ่ม ตั้งค่าออนไลน์ (Firebase) แล้วดูว่า databaseURL ตรงกับฐานข้อมูล ck25-8d89e ในแท็บ Data ของ Realtime Database (ไม่มีตัวอักษรตกหล่นหรือเว้นวรรค)
+Verification: หน้าต่างบันทึกผ่านโดยไม่แจ้ง JSON ผิด และจุดมุมซ้ายบนเป็นสีเขียว ออนไลน์ (Firebase)
+2
+ลองส่งลิงก์สั้นและดู Console ตอนกดส่ง
+30 วินาที
+
+ใช้ลิงก์สั้นแบบ [https://youtu.be/9zEl-FQLI4A](https://youtu.be/9zEl-FQLI4A) (ตัด &list= และ &start_radio= ออก) แล้วกด F12 → แท็บ Console ก่อนกดส่ง 1 ครั้ง
+Verification: ถ้ามีข้อความแดงขึ้น (เช่น PERMISSION_DENIED, blocked by client, หรือ Failed to fetch) จะเห็นสาเหตุตรงจุดทันที
+3
+ปิด VPN / ตัวบล็อกโฆษณา และเช็กแท็บ Data
+30 วินาที
+
+ปิด VPN หรือ extension บล็อกโฆษณาชั่วคราว แล้วลองส่งใหม่ จากนั้นสลับไปดูแท็บ Data ใน Firebase ว่ามีข้อมูลห้องโผล่ไหม
+Verification: ปุ่มหยุดค้างที่ กำลังส่งเพลง... และมีโครงสร้างห้องปรากฏในแท็บ Data
+
+ถ้ายังส่งไม่ไป ให้แคปภาพ หน้าเว็บตอนกดส่งพร้อมแถบ Console (F12) หรือ แท็บ Data ใน Firebase มาดูต่อได้ครับ
+
+ในหน้าเว็บ Anyware music กดปุ่ม ตั้งค่าออนไลน์ (Firebase) แล้วดูว่า databaseURL ตรงกับฐานข้อมูล ck25-8d89e ในแท็บ Data ของ Realtime Database (ไม่มีตัวอักษรตกหล่นหรือเว้นวรรค)
+
+Verification: หน้าต่างบันทึกผ่านโดยไม่แจ้ง JSON ผิด และจุดมุมซ้ายบนเป็นสีเขียว ออนไลน์ (Firebase) มันต้องชื่อว่าอะไร
+
+จากหน้า Realtime Database ของโปรเจกต์ CK25 ที่คุณเปิดไว้ (database location: United States (us-central1) และ URL บนแถบเบราว์เซอร์คือ ck25-8d89e-default-rtdb) ค่า databaseURL ที่ถูกต้องของโปรเจกต์นี้คือ:
+Plaintext
+
+https://ck25-8d89e-default-rtdb.firebaseio.com
+
+วิธีนำไปใส่ในช่องตั้งค่าออนไลน์ (Firebase) ของ Anyware music
+
+ในหน้าต่าง ตั้งค่าออนไลน์ (Firebase) ให้ตรวจสอบว่าบรรทัด "databaseURL" มีค่าตรงกันเป๊ะ ไม่มีเครื่องหมาย / ปิดท้าย และไม่มีช่องว่างเกิน:
+JSON
+Tree
+Code
+
+{
+  "apiKey": "ใส่ค่า apiKey ของคุณ",
+  "authDomain": "ck25-8d89e.firebaseapp.com",
+  "databaseURL": "https://ck25-8d89e-default-rtdb.firebaseio.com",
+  "projectId": "ck25-8d89e"
+}
+
+จุดเช็กเพิ่มเติมถ้ายังไม่แน่ใจ
+
+    หากต้องการก๊อปจากของจริงใน Firebase โดยตรง ให้คลิกไปที่แท็บ Data (ข้างซ้ายของแท็บ Rules ในหน้า Realtime Database) จะเห็นลิงก์ [https://ck25-8d89e-default-rtdb.firebaseio.com/](https://ck25-8d89e-default-rtdb.firebaseio.com/) อยู่ด้านบนสุดของตารางข้อมูล ให้กดไอคอนคัดลอกตรงนั้นมาวางได้ทันทีครับ
+
+ในภาพที่ส่งมา สาเหตุที่ส่งเพลงไม่ไปชัดเจนมากครับ เพราะค่าที่ใส่อยู่ตอนนี้ยังเป็น ข้อความตัวอย่างและชื่อโปรเจกต์ไม่ตรงกับของจริง ใน Firebase ของคุณ:
+
+    "apiKey" ยังเป็น "AIzaSy..."
+
+    "authDomain" ยังเป็นภาษาไทย "ชื่อโปรเจกต์ของคุณ.firebaseapp.com"
+
+    "databaseURL" และ "projectId" ใส่เป็น Anyware-music (แต่โปรเจกต์จริงใน Firebase ของคุณคือ ck25-8d89e)
+
+ให้ลบข้อความเดิมในกล่องนั้นออกทั้งหมด แล้วเปลี่ยนเป็นค่าจริงของโปรเจกต์ ck25-8d89e ตามนี้ครับ:
+JSON
+Tree
+Code
+
+{
+  "apiKey": "ใส่ apiKey จริงของคุณตรงนี้",
+  "authDomain": "ck25-8d89e.firebaseapp.com",
+  "databaseURL": "https://ck25-8d89e-default-rtdb.firebaseio.com",
+  "projectId": "ck25-8d89e"
+}
+
+วิธีหาค่า apiKey จริงมาวางแทน
+1
+เปิด Project settings ใน Firebase
+20 วินาที
+
+กลับไปที่แท็บ Firebase Console (CK25) แล้วคลิกไอคอนเฟือง Settings (มุมซ้ายบน) → เลือก Project settings
+Verification: หน้าเว็บเปิดมาที่แท็บ General ของโปรเจกต์ CK25
+2
+คัดลอก Web API Key
+20 วินาที
+
+มองหาช่อง Web API Key (จะขึ้นต้นด้วย AIzaSy... ยาวประมาณ 39 ตัวอักษร) แล้วกดคัดลอกมาวางแทนที่คำว่า ใส่ apiKey จริงของคุณตรงนี้
+Verification: ไม่มี ... หรือภาษาไทยเหลืออยู่ในกล่อง JSON และเครื่องหมายคำพูด " เปิด-ปิดครบทุกบรรทัด
+3
+กดบันทึกและเชื่อมต่อ แล้วลองส่งเพลง
+15 วินาที
+
+กดปุ่มสีเขียว บันทึกและเชื่อมต่อ ในหน้าต่าง ตั้งค่าออนไลน์ (Firebase) จากนั้นลองส่งเพลงเข้าคิวอีกครั้ง
+Verification: หน้าต่างปิดลงโดยไม่แจ้ง error จุดสถานะมุมซ้ายบนเป็นสีเขียว ออนไลน์ (Firebase) และปุ่มไม่ค้างที่ กำลังส่งเพลง...
+
+apiKey อยู่ในไหน
+
+ค่า apiKey ของโปรเจกต์ CK25 (ck25-8d89e) อยู่ในเมนู Settings > Project settings ของหน้า Firebase Console ครับ
+1
+เปิดเมนู Project settings
+10 วินาที
+
+ที่หน้า Firebase Console ของโปรเจกต์ CK25 มองที่แถบเมนูด้านซ้ายบนข้างไอคอนรูปเฟือง คลิกคำว่า Settings → เลือก Project settings
+Verification: หน้าเว็บเปลี่ยนมาที่แท็บ General และแสดงข้อมูลชื่อโปรเจกต์ CK25 กับ Project ID ck25-8d89e
+2
+คัดลอกค่า Web API Key
+10 วินาที
+
+ในหน้า General เลื่อนลงมาเล็กน้อยจะเห็นช่อง Web API Key (รหัสที่ขึ้นต้นด้วย AIzaSy... ยาวประมาณ 39 ตัวอักษร) ให้คลิกคัดลอกค่านั้นมา
+Verification: คัดลอกเฉพาะตัวอักษร AIzaSy... โดยไม่มีช่องว่างเกินหน้า-หลัง
+3
+นำไปวางแทนที่ใน Anyware music
+15 วินาที
+
+กลับไปที่หน้าต่าง ตั้งค่าออนไลน์ (Firebase) ในเว็บ Anyware music แล้ววางแทนที่ในบรรทัด "apiKey" ให้ได้รูปแบบตามนี้ จากนั้นกดปุ่มสีเขียว บันทึกและเชื่อมต่อ:
+JSON
+Tree
+Code
+
+{
+  "apiKey": "วางค่า AIzaSy... ของคุณตรงนี้",
+  "authDomain": "ck25-8d89e.firebaseapp.com",
+  "databaseURL": "https://ck25-8d89e-default-rtdb.firebaseio.com",
+  "projectId": "ck25-8d89e"
+}
+
+Verification: หน้าต่างปิดลงโดยไม่แจ้ง error จุดสถานะมุมซ้ายบนเป็นสีเขียว ออนไลน์ (Firebase) และลองกดส่งเพลงเข้าคิวได้ไม่ค้างที่ กำลังส่งเพลง...
+
+หมายเหตุ: หากเข้าไปในหน้า General แล้วช่อง Web API Key ว่างเปล่า ให้เลื่อนลงมาด้านล่างสุดที่หัวข้อ Your apps แล้วกดไอคอน </> (Web) เพื่อลงทะเบียนเว็บแอปให้โปรเจกต์ จากนั้นระบบจะสร้างค่า apiKey ขึ้นมาให้คัดลอกได้ทันทีครับ
+
+ในหน้า Project settings > Your apps ของโปรเจกต์ CK25 ตอนนี้ขึ้นว่า There are no apps in your project จึงยังไม่มีค่า apiKey ให้คัดลอกครับ ให้กดสร้าง Web app ตรงไอคอน </> เพื่อรับค่า apiKey ตามนี้ได้เลย:
+1
+กดสร้าง Web app
+10 วินาที
+
+ในกล่อง Your apps ด้านล่าง คลิกที่ปุ่มไอคอน </> (Web) วงกลมสีน้ำเงิน
+Verification: หน้าเว็บเปิดเข้าสู่ขั้นตอน 1 Register app
+2
+ตั้งชื่อแอปและลงทะเบียน
+15 วินาที
+
+พิมพ์ชื่อเล่นแอป เช่น Anyware music ในช่อง App nickname (ไม่ต้องติ๊ก Firebase Hosting) แล้วกดปุ่ม Register app
+Verification: ขยับไปขั้นตอน 2 Add Firebase SDK และมีกล่องโค้ด const firebaseConfig = { ... }; แสดงขึ้นมาพร้อมค่า apiKey
+3
+คัดลอกค่า apiKey ไปใส่ในเว็บ
+20 วินาที
+
+คัดลอกเฉพาะรหัส AIzaSy... ที่อยู่หลัง "apiKey": ไปแทนที่ในบรรทัด "apiKey" ของหน้าต่าง ตั้งค่าออนไลน์ (Firebase) บนเว็บ Anyware music ตามรูปแบบด้านล่าง แล้วกด บันทึกและเชื่อมต่อ
+Verification: หน้าต่างปิดลงโดยไม่แจ้ง error จุดสถานะมุมซ้ายบนเป็นสีเขียว ออนไลน์ (Firebase) และลองส่งเพลงเข้าคิวได้ไม่ค้างที่ กำลังส่งเพลง...
+JSON
+
+{
+  "apiKey": "วางค่า AIzaSy... ที่ได้ตรงนี้",
+  "authDomain": "ck25-8d89e.firebaseapp.com",
+  "databaseURL": "https://ck25-8d89e-default-rtdb.firebaseio.com",
+  "projectId": "ck25-8d89e"
+}
+
+เครื่องอื่นส่งแล้วไม่มา
+
+ตอนนี้ฝั่งเครื่อง Host ของคุณเชื่อมต่อ Firebase และเล่นเพลง Sam Smith, Normani - Dancing With A Stranger ที่ขอโดย a ได้เรียบร้อยแล้วครับ แสดงว่าฝั่ง Host และฐานข้อมูล ck25-8d89e ทำงานปกติแล้ว
+
+สาเหตุที่ เครื่องอื่น (มือถือเพื่อน) ส่งเพลงแล้วไม่มา มักเกิดจาก เครื่องอื่นยังไม่ได้ใส่ค่า firebaseConfig เดียวกัน ครับ เพราะค่าที่คุณกดบันทึกไว้ในหน้าต่าง ตั้งค่าออนไลน์ (Firebase) จะถูกเก็บไว้แค่ในเบราว์เซอร์ของเครื่องนี้เครื่องเดียวเท่านั้น ไม่ได้ฝังไปกับลิงก์ที่คัดลอกให้เพื่อน
+1
+เช็กสถานะมุมซ้ายบนบนเครื่องเพื่อน
+30 วินาที
+
+ดูที่หน้าจอของเครื่องอื่น (ใต้ชื่อ Anyware music มุมซ้ายบน) ว่าขึ้นเป็นจุดสีเขียว ออนไลน์ (Firebase) หรือขึ้นเป็นโหมดในเครื่อง
+Verification: หากเครื่องเพื่อนไม่ได้ขึ้นจุดสีเขียว ออนไลน์ (Firebase) แปลว่าเพลงถูกส่งเข้าแค่ในเครื่องของเพื่อนเอง ไม่ได้วิ่งเข้า Firebase
+2
+ใส่ค่า Firebase JSON ชุดเดียวกันในเครื่องเพื่อน
+1 นาที
+
+บนเครื่องเพื่อน ให้กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบน แล้ววาง JSON ชุดเดียวกับเครื่อง Host (ที่มี ck25-8d89e และ apiKey จริง) จากนั้นกด บันทึกและเชื่อมต่อ
+Verification: มุมซ้ายบนของเครื่องเพื่อนเปลี่ยนเป็นจุดสีเขียว ออนไลน์ (Firebase)
+3
+ตรวจรหัสห้องและลองส่งเพลงใหม่
+30 วินาที
+
+ตรวจว่ารหัสห้องบนเครื่องเพื่อนตรงกับ 6PUTNS แล้วลองวางลิงก์ YouTube ส่งเข้ามา 1 เพลง
+Verification: ตัวเลขข้าง คิวเพลงถัดไป บนจอ Host เปลี่ยนจาก 0 เป็น 1 และแสดงชื่อเพลงที่เพื่อนส่งมา
+เผื่ออยากให้เพื่อนส่งเพลงได้เลยโดยไม่ต้องมานั่งใส่ Firebase เอง
+
+หากต้องการแชร์ลิงก์ให้เพื่อนกดเปิดแล้วส่งเพลงได้เลยทันที สามารถนำค่า firebaseConfig ของโปรเจกต์ ck25-8d89e ไป ฝังลงในโค้ดไฟล์ index.html บน GitHub แทนการให้แต่ละเครื่องมากดตั้งค่าเองได้ครับ (ข้อควรระวัง: ให้ใช้คู่กับการจำกัดสิทธิ์ใน Rules เมื่อใช้งานจริง)
+
+มันขึ้นโหมดทดสอบในเครื่อง
+
+หน้าเว็บเด้งกลับเป็น โหมดทดสอบในเครื่อง แปลว่าเครื่องนั้น (โดยเฉพาะเครื่องอื่น/มือถือเพื่อน หรือแท็บที่เพิ่งเปิดใหม่) ยังไม่มีค่า firebaseConfig ที่บันทึกไว้ในเบราว์เซอร์ หรือกดล้างค่าไปแล้ว ทำให้แอปตกกลับไปใช้โหมดในเครื่องอัตโนมัติ
+   
+ภาพ.png
+1
+เปิดหน้าต่างตั้งค่าออนไลน์ (Firebase)
+15 วินาที
+
+บนเครื่องที่ขึ้นโหมดทดสอบในเครื่อง ให้กดปุ่ม ตั้งค่าออนไลน์ (Firebase) มุมขวาบนของเว็บ Anyware music
+Verification: หน้าต่าง ตั้งค่าออนไลน์ (Firebase) เปิดขึ้นมาพร้อมช่องกรอก JSON
+2
+วาง JSON ชุดจริงของโปรเจกต์ CK25 แล้วบันทึก
+30 วินาที
+
+วางค่า firebaseConfig ชุดเดียวกับเครื่อง Host (ห้ามทิ้ง ... และต้องใส่ apiKey จริงของโปรเจกต์ ck25-8d89e) แล้วกด บันทึกและเชื่อมต่อ
+Verification: หน้าต่างปิดลงโดยไม่แจ้ง JSON ผิด และจุดสถานะมุมซ้ายบนเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase)
+3
+ตรวจรหัสห้องและลองส่งเพลง
+20 วินาที
+
+เช็กว่ารหัสห้องตรงกับฝั่ง Host (6PUTNS) แล้วกดส่งเพลง 1 เพลง (หากใช้โหมด Incognito/Private เบราว์เซอร์จะลืมค่านี้เมื่อปิดหน้าต่าง)
+Verification: จุดสถานะยังเป็นสีเขียว ออนไลน์ (Firebase) และตัวเลขคิวบนจอ Host เพิ่มขึ้น
+JSON
+Tree
+Code
+
+{
+  "apiKey": "วางค่า AIzaSy... จริงของ CK25",
+  "authDomain": "ck25-8d89e.firebaseapp.com",
+  "databaseURL": "https://ck25-8d89e-default-rtdb.firebaseio.com",
+  "projectId": "ck25-8d89e"
+}
+
+จุดที่ทำให้กลับเป็นโหมดในเครื่องบ่อย
+
+    เปิดคนละเบราว์เซอร์/คนละเครื่อง: ค่าที่บันทึกไว้แยกตามเบราว์เซอร์ ไม่ตามลิงก์ไปให้เพื่อนอัตโนมัติ
+
+    กดล้างค่าหรือรีเซ็ตข้อมูลเว็บ: เช่น กด ล้างค่า (ใช้โหมดในเครื่อง) หรือล้าง Site Data
+
+    แก้ index.html บน GitHub ใหม่: ถ้าเคยแก้ไฟล์ใน repo แล้วเบราว์เซอร์แคชหน้าเก่าหรือ JSON ในเครื่องไม่ตรง ให้บันทึกใหม่อีกครั้ง
+
+ภาพ.png
+
+คืออันไหน
+
+ในภาพนี้ค่า apiKey คือรหัสที่อยู่หลังคำว่า apiKey: ซึ่งก็คือ AIzaSyCSbfWzfWzqUuUuHeZ2s9lMHLo6CvA98XA ครับ
+   
+ภาพ.png
+โค้ด JSON ที่แปลงแล้ว (พร้อมก๊อปวางได้เลย)
+
+คุณไม่ต้องไปนั่งพิมพ์แยกเองแล้ว สามารถคัดลอกโค้ดชุดนี้ทั้งหมดไปวางในช่อง ตั้งค่าออนไลน์ (Firebase) บนเว็บ Anyware music ได้ทันทีทั้งเครื่อง Host และเครื่องเพื่อน:
+JSON
+Tree
+Code
+
+{
+  "apiKey": "AIzaSyCSbfWzfWzqUuUuHeZ2s9lMHLo6CvA98XA",
+  "authDomain": "ck25-8d89e.firebaseapp.com",
+  "databaseURL": "https://ck25-8d89e-default-rtdb.firebaseio.com",
+  "projectId": "ck25-8d89e",
+  "storageBucket": "ck25-8d89e.firebasestorage.app",
+  "messagingSenderId": "875657963559",
+  "appId": "1:875657963559:web:f3c815a1d813cad3750602",
+  "measurementId": "G-JEPHD0EQQM"
+}
+
+   
+ภาพ.png
+1
+วางโค้ด JSON ลงในหน้าเว็บ
+10 วินาที
+
+เปิดหน้าต่าง ตั้งค่าออนไลน์ (Firebase) มุมขวาบนของเว็บ Anyware music ลบข้อความเดิมออกให้หมด แล้ววางโค้ด JSON ด้านบนลงไปแทน
+Verification: ข้อความเริ่มต้นด้วย { และจบด้วย } โดยไม่มีคำว่า const firebaseConfig = หรือ ; ติดมาด้วย
+2
+กดบันทึกและเชื่อมต่อ
+10 วินาที
+
+กดปุ่มสีเขียว บันทึกและเชื่อมต่อ จากนั้นทำแบบเดียวกันนี้บนเครื่องเพื่อนที่ขึ้นว่า โหมดทดสอบในเครื่อง
+Verification: หน้าต่างปิดลงโดยไม่แจ้ง JSON ผิด และจุดสถานะมุมซ้ายบนเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase)
+
 ของเครื่องอื่นยังขึ้นแบบเดิม
 
 ถ้าเครื่องอื่นยังขึ้น โหมดทดสอบในเครื่อง ทั้งที่เพิ่งวาง JSON ชุดเดียวกันไปแล้ว แปลว่าค่าตั้งค่าไม่ได้ถูกบันทึกค้างไว้ในเบราว์เซอร์ของเครื่องนั้น หรือหน้าเว็บยังโหลดไฟล์ index.html ตัวเก่าจากแคชอยู่
@@ -1485,1087 +2533,1040 @@ Gemini is AI and can make mistakes.
 Processed and analyzed in code
 
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Anyware music — รวมเพลงเปิดด้วยกัน</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Anyware music" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Firebase Compat SDKs (loaded cleanly for single-file usage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    :root {
-      --bg: #0b0d0e;
-      --surface: #141719;
-      --surface-2: #1c2023;
-      --border: #262b2f;
-      --text: #f3f5f6;
-      --muted: #98a2a8;
-      --primary: #10b981;
-      --primary-hover: #059669;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --admin: #8b5cf6;
-      --admin-hover: #7c3aed;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; }
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
     body {
-      margin: 0;
-      font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
     }
-    button, input, textarea, select { font-family: inherit; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 16px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
+    .glass {
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #041b13;
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    input[type="range"] {
+      accent-color: #10b981;
     }
-    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
-    .status-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
-    .dot.online { background: var(--primary); }
-    .mode-switch {
-      display: flex; background: var(--bg); padding: 4px; border-radius: 999px;
-      border: 1px solid var(--border); gap: 4px;
-    }
-    .mode-btn {
-      border: 0; background: transparent; color: var(--muted); padding: 7px 14px;
-      border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; transition: .15s;
-    }
-    .mode-btn.active { background: var(--primary); color: #041b13; }
-    .mode-btn.admin-tab.active { background: var(--admin); color: #fff; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500; transition: .15s;
-    }
-    .btn:hover { background: #262c31; }
-    .btn-primary { background: var(--primary); color: #041b13; border-color: transparent; font-weight: 600; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-admin { background: var(--admin); color: #fff; border-color: transparent; font-weight: 600; }
-    .btn-admin:hover { background: var(--admin-hover); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-    .user-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
-    }
-    .role-pill { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .role-admin { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
-    .role-user { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .room-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 16px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
-    }
-    .room-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    input[type="text"], input[type="password"], input[type="email"], textarea, select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
-    .room-input {
-      width: 120px; text-align: center; font-weight: 700; letter-spacing: 1px;
-      text-transform: uppercase; color: var(--primary);
-    }
-    .announcement {
-      display: none; padding: 10px 16px; background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 12px;
-      margin-bottom: 16px; font-size: 13px; color: #ddd6fe;
-    }
-    .announcement.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-    .host-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .host-grid { grid-template-columns: 1fr; } }
-    .player-wrap {
-      position: relative; width: 100%; aspect-ratio: 16 / 9;
-      background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 14px;
-    }
-    .player-wrap iframe, #yt-player { width: 100%; height: 100%; border: 0; }
-    .now-title { font-size: 18px; font-weight: 700; margin: 4px 0; }
-    .now-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .host-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .queue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .count-badge {
-      display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px;
-      border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--muted); margin-left: 6px;
-    }
-    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
-    .queue-item {
-      display: flex; align-items: center; gap: 10px; padding: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-    }
-    .queue-item img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #000; }
-    .queue-info { flex: 1; min-width: 0; }
-    .queue-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .queue-by { font-size: 12px; color: var(--muted); }
-    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 12px; }
-    .guest-box { max-width: 560px; margin: 0 auto; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .field input { width: 100%; }
-    .preview-box {
-      display: none; align-items: center; gap: 12px; padding: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
-    }
-    .preview-box.show { display: flex; }
-    .preview-box img { width: 72px; height: 50px; object-fit: cover; border-radius: 8px; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: #c4b5fd; }
-    .admin-section { margin-bottom: 16px; }
-    .admin-section h3 { margin: 0 0 12px; font-size: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; }
-    .table-wrap { overflow-x: auto; }
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
-    }
-    .switch-row:last-child { border-bottom: 0; }
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      z-index: 100; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 480px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-    }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .modal-head h2 { margin: 0; font-size: 18px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #1f2428; color: var(--text); border: 1px solid var(--border);
-      padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 200;
-      display: none; box-shadow: 0 8px 24px rgba(0,0,0,.45);
-    }
-    .toast.show { display: block; }
-    .hidden { display: none !important; }
-    .diag-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">♪</div>
-        <div>
-          <h1>Anyware music</h1>
-          <div class="status-line">
-            <span class="dot" id="connDot"></span>
-            <span id="connText">กำลังเชื่อมต่อ...</span>
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass border-b border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-lg tracking-tight leading-tight text-white">Anyware music</h1>
+          <div class="flex items-center gap-1.5 text-xs text-zinc-400">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="syncStatusText">โหมดทดสอบในเครื่อง</span>
           </div>
         </div>
       </div>
 
-      <div class="mode-switch">
-        <button class="mode-btn active" id="tabHost" onclick="switchMode('host')">Host (จอหลัก)</button>
-        <button class="mode-btn" id="tabGuest" onclick="switchMode('guest')">Guest (ส่งเพลง)</button>
-        <button class="mode-btn admin-tab hidden" id="tabAdmin" onclick="switchMode('admin')">Admin (ผู้ดูแล)</button>
+      <!-- Desktop Mode Switcher -->
+      <div class="hidden md:flex items-center bg-zinc-900/90 p-1 rounded-xl border border-zinc-800">
+        <button id="navHostDesktop" onclick="switchMode('host')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition">
+          Host (จอหลัก)
+        </button>
+        <button id="navGuestDesktop" onclick="switchMode('guest')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition">
+          Guest (ส่งเพลง)
+        </button>
       </div>
 
-      <div class="header-actions">
-        <span class="user-badge hidden" id="userBadge">
-          <span id="userDisplayName"></span>
-          <span class="role-pill role-user" id="userRolePill">USER</span>
-        </span>
-        <button class="btn btn-primary" id="btnOpenRegister" onclick="openAuthModal('register')">สมัครสมาชิก</button>
-        <button class="btn" id="btnOpenLogin" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
-        <button class="btn hidden" id="btnLogout" onclick="logout()">ออกจากระบบ</button>
-        <button class="btn" onclick="openFirebaseModal()" title="ตั้งค่า Firebase">☁ Firebase</button>
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openFirebaseModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+          </svg>
+          <span class="hidden sm:inline">ตั้งค่าออนไลน์ (Firebase)</span>
+          <span class="sm:hidden">ออนไลน์</span>
+        </button>
+        <button onclick="openGuideModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition" title="วิธีเปิดออนไลน์">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </button>
       </div>
-    </header>
-
-    <div class="announcement" id="globalAnnouncement">
-      <div><strong>📢 ประกาศจากแอดมิน:</strong> <span id="announcementText"></span></div>
-      <button class="btn btn-sm" onclick="this.parentElement.classList.remove('show')">ปิด</button>
     </div>
+  </header>
 
-    <div class="room-bar">
-      <div class="room-controls">
-        <span style="font-size:13px;color:var(--muted)">รหัสห้อง</span>
-        <input type="text" id="roomCodeInput" class="room-input" maxlength="10" value="6PUTNS" />
-        <button class="btn" onclick="joinRoom()">เข้าห้อง</button>
-        <button class="btn" onclick="randomRoom()">สุ่มใหม่</button>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Room Bar -->
+    <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">รหัสห้อง</span>
+        <div class="flex items-center gap-2">
+          <input id="roomCodeInput" type="text" maxlength="6" class="w-28 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-center font-mono font-bold tracking-widest text-emerald-400 uppercase focus:outline-none focus:border-emerald-500" />
+          <button onclick="applyRoomCode()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white transition">
+            เข้าห้อง
+          </button>
+          <button onclick="createNewRoom()" class="px-2.5 py-1.5 rounded-lg bg-zinc-800/60 hover:bg-zinc-700 text-xs text-zinc-300 transition" title="สุ่มห้องใหม่">
+            สุ่มใหม่
+          </button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <span id="roomLockBadge" class="role-pill hidden" style="background:rgba(239,68,68,.2);color:#fca5a5">🔒 ปิดรับเพลงชั่วคราว</span>
-        <button class="btn btn-sm" onclick="copyShareLink()">คัดลอกลิงก์ห้อง</button>
+
+      <div id="modeBadge" class="text-xs text-zinc-400">
+        เปิดโหมด <strong class="text-emerald-400">Host</strong> เพื่อเล่นเพลงจากคิวอัตโนมัติ
       </div>
     </div>
 
     <!-- HOST VIEW -->
-    <section id="viewHost">
-      <div class="host-grid">
-        <div class="card">
-          <div class="player-wrap">
-            <div id="yt-player"></div>
-          </div>
-          <div style="font-size:12px;color:var(--primary);font-weight:600">กำลังเล่น</div>
-          <div class="now-title" id="nowTitle">ยังไม่มีเพลงในคิว</div>
-          <div class="now-meta" id="nowMeta">เพิ่มเพลงจากโหมด Guest หรือช่องด้านขวา</div>
-          <div class="host-controls">
-            <div style="display:flex;gap:8px">
-              <button class="btn btn-primary" onclick="togglePlay()" id="btnPlayPause">เล่น / หยุด</button>
-              <button class="btn" onclick="playNext()">ถัดไป ⏭</button>
+    <section id="hostView" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Player & Controls -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="glass rounded-2xl overflow-hidden">
+          <!-- Player Container -->
+          <div id="playerWrapper" class="relative w-full aspect-video bg-black flex items-center justify-center">
+            <div id="ytPlayer" class="w-full h-full"></div>
+            <div id="playerEmptyState" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-zinc-950/90">
+              <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4">
+                <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <p class="text-white font-semibold text-lg">ยังไม่มีเพลงกำลังเล่น</p>
+              <p class="text-zinc-400 text-sm mt-1 max-w-sm">ส่งลิงก์ห้องให้เพื่อนเพิ่มเพลงเข้ามา หรือสลับไปหน้า Guest เพื่อเพิ่มเพลงแรกได้เลยครับ</p>
             </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:13px;color:var(--muted)">🔊</span>
-              <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="changeVolume(this.value)" />
+          </div>
+
+          <!-- Now Playing Info & Controls -->
+          <div class="p-4 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs text-emerald-400 font-medium uppercase tracking-wide">กำลังเล่น</p>
+                <h2 id="nowPlayingTitle" class="text-base sm:text-lg font-semibold text-white truncate">—</h2>
+                <p id="nowPlayingMeta" class="text-xs text-zinc-400 mt-0.5 truncate">รอเพลงจากคิว...</p>
+              </div>
+              <span id="errorNotice" class="hidden shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                ข้ามเพลงที่ติดลิขสิทธิ์...
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
+              <!-- Transport buttons -->
+              <div class="flex items-center gap-2">
+                <button onclick="togglePlayPause()" id="playPauseBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm flex items-center gap-2 transition">
+                  <svg id="playPauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span id="playPauseLabel">เล่น</span>
+                </button>
+                <button onclick="playNext()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium flex items-center gap-1.5 transition">
+                  <span>ถัดไป</span>
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+                <button onclick="toggleFullscreen()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition" title="เต็มจอ">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Volume -->
+              <div class="flex items-center gap-2">
+                <button onclick="toggleMute()" id="muteBtn" class="p-1.5 text-zinc-400 hover:text-white transition" title="ปิด/เปิดเสียง">
+                  <svg id="volIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+                  </svg>
+                </button>
+                <input id="volumeSlider" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" class="w-24 h-1.5 bg-zinc-700 rounded-lg cursor-pointer" />
+                <span id="volumeText" class="text-xs text-zinc-400 w-7 text-right">80</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="card" style="display:flex;flex-direction:column;gap:12px">
-          <div class="queue-header" style="margin-bottom:0">
-            <div style="font-weight:700">คิวเพลงถัดไป <span class="count-badge" id="hostQueueCount">0</span></div>
-            <button class="btn btn-danger btn-sm hidden" id="btnHostClearQueue" onclick="clearCurrentQueue()">ล้างคิว</button>
+        <!-- Share Link Card (No QR Code) -->
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-white text-sm">ลิงก์สำหรับเพื่อนส่งเพลง</h3>
+              <p class="text-xs text-zinc-400">ส่งลิงก์นี้ให้เพื่อนเปิดบนมือถือเพื่อขอเพลงเข้าห้อง <span id="shareRoomCodeText" class="text-emerald-400 font-mono font-semibold"></span></p>
+            </div>
           </div>
-          <div class="queue-list" id="hostQueueList">
-            <div class="empty">คิวว่างอยู่ ลองส่งลิงก์ให้เพื่อนเพิ่มเพลงได้เลย</div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:auto">
-            <input type="text" id="hostQuickUrl" placeholder="วางลิงก์ YouTube เพื่อเพิ่มเอง..." style="flex:1" />
-            <button class="btn btn-primary" onclick="submitSong('host')">+ เพิ่ม</button>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="shareLinkInput" type="text" readonly class="flex-1 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-zinc-300 focus:outline-none select-all" />
+            <div class="flex gap-2 shrink-0">
+              <button id="copyLinkBtn" onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition whitespace-nowrap">
+                คัดลอกลิงก์
+              </button>
+              <button onclick="nativeShareLink()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium transition" title="แชร์">
+                แชร์
+              </button>
+              <a id="openGuestLink" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
+                เปิดหน้าส่งเพลง
+              </a>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Right: Queue List -->
+      <div class="lg:col-span-5 glass rounded-2xl p-4 flex flex-col max-h-[640px]">
+        <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+          <h3 class="font-semibold text-white flex items-center gap-2">
+            คิวเพลงถัดไป
+            <span id="hostQueueCount" class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-emerald-400 font-mono">0</span>
+          </h3>
+          <button onclick="clearQueue()" class="text-xs text-zinc-400 hover:text-rose-400 transition">ล้างคิว</button>
+        </div>
+
+        <div id="hostQueueList" class="flex-1 overflow-y-auto py-3 space-y-2">
+          <!-- Queue items rendered here -->
+        </div>
+
+        <!-- Quick add inside Host -->
+        <form onsubmit="handleQuickAdd(event, 'host')" class="pt-3 border-t border-zinc-800/80 flex gap-2">
+          <input id="hostAddUrl" type="text" placeholder="วางลิงก์ YouTube เพื่อเพิ่มเอง..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition whitespace-nowrap">
+            + เพิ่ม
+          </button>
+        </form>
       </div>
     </section>
 
     <!-- GUEST VIEW -->
-    <section id="viewGuest" class="hidden">
-      <div class="card guest-box">
-        <div style="text-align:center;margin-bottom:18px">
-          <span class="role-pill role-user">โหมดส่งเพลง • ห้อง <span id="guestRoomLabel">6PUTNS</span></span>
-          <h2 style="margin:10px 0 4px">ขอเพลงเข้า Anyware music</h2>
-          <p style="margin:0;color:var(--muted);font-size:13px">วางลิงก์จาก YouTube, Shorts หรือ YouTube Music ได้เลย</p>
+    <section id="guestView" class="hidden max-w-xl mx-auto space-y-5">
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <div class="text-center space-y-1">
+          <span class="inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
+            โหมดส่งเพลง • ห้อง <span id="guestRoomCodeText" class="font-mono font-bold"></span>
+          </span>
+          <h2 class="text-xl font-bold text-white">ขอเพลงเข้า Anyware music</h2>
+          <p class="text-xs text-zinc-400">วางลิงก์จาก YouTube, Shorts หรือ YouTube Music ได้เลย</p>
         </div>
 
-        <div class="field">
-          <label>ชื่อของคุณ</label>
-          <input type="text" id="guestName" placeholder="เช่น น้องแตง หรือชื่อเล่น" />
-        </div>
+        <form onsubmit="handleGuestSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">ชื่อของคุณ</label>
+            <input id="guestNameInput" type="text" maxlength="30" placeholder="เช่น นนท์, มิ้นท์, โต๊ะ 3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          </div>
 
-        <div class="field">
-          <label>ลิงก์เพลง YouTube</label>
-          <div style="display:flex;gap:8px">
-            <input type="text" id="guestUrl" placeholder="https://www.youtube.com/watch?v=..." oninput="previewSong(this.value)" />
-            <button class="btn" onclick="pasteToGuest()">วาง</button>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">ลิงก์เพลง YouTube</label>
+            <div class="flex gap-2">
+              <input id="guestUrlInput" type="text" required placeholder="https://youtu.be/... หรือ https://www.youtube.com/watch?v=..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+              <button type="button" onclick="pasteFromClipboard()" class="px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition shrink-0">
+                วาง
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview card -->
+          <div id="guestPreview" class="hidden rounded-xl bg-zinc-900/80 border border-zinc-800 p-2.5 flex items-center gap-3">
+            <img id="guestPreviewThumb" src="" alt="" class="w-20 h-12 rounded-lg object-cover bg-zinc-800 shrink-0" />
+            <div class="min-w-0">
+              <p id="guestPreviewTitle" class="text-xs font-medium text-white truncate">กำลังดึงข้อมูลเพลง...</p>
+              <p class="text-[11px] text-zinc-400">พร้อมส่งเข้าคิว</p>
+            </div>
+          </div>
+
+          <button id="guestSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+            ส่งเพลงเข้าคิวเลย
+          </button>
+        </form>
+      </div>
+
+      <!-- Current Queue Preview for Guest -->
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-white text-sm">คิวเพลงปัจจุบัน</h3>
+          <span id="guestQueueCount" class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-emerald-400 font-mono">0</span>
+        </div>
+        <div id="guestNowPlayingBox" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3">
+          <img id="guestNowPlayingThumb" src="" class="w-14 h-9 rounded object-cover bg-zinc-800 shrink-0" />
+          <div class="min-w-0">
+            <p class="text-[10px] text-emerald-400 font-semibold uppercase">กำลังเล่นตอนนี้</p>
+            <p id="guestNowPlayingTitle" class="text-xs text-white font-medium truncate"></p>
           </div>
         </div>
-
-        <div class="preview-box" id="guestPreview">
-          <img id="previewThumb" src="" alt="" />
-          <div style="min-width:0">
-            <div id="previewTitle" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-            <div style="font-size:12px;color:var(--primary)">พร้อมส่งเข้าคิว</div>
-          </div>
-        </div>
-
-        <button class="btn btn-primary" id="btnGuestSubmit" style="width:100%;padding:12px;font-size:15px" onclick="submitSong('guest')">ส่งเพลงเข้าคิว</button>
-
-        <div style="margin-top:20px">
-          <div class="queue-header">
-            <div style="font-weight:700">คิวเพลงปัจจุบัน <span class="count-badge" id="guestQueueCount">0</span></div>
-          </div>
-          <div class="queue-list" id="guestQueueList">
-            <div class="empty">ยังไม่มีเพลงในคิว</div>
-          </div>
-        </div>
+        <div id="guestQueueList" class="space-y-2 max-h-80 overflow-y-auto"></div>
       </div>
     </section>
+  </main>
 
-    <!-- ADMIN VIEW -->
-    <section id="viewAdmin" class="hidden">
-      <div class="admin-grid">
-        <div class="stat-card">
-          <div class="stat-label">ห้องทั้งหมดในระบบ</div>
-          <div class="stat-value" id="statRooms">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">เพลงในคิวรวมทุกห้อง</div>
-          <div class="stat-value" id="statSongs">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">สมาชิกที่ลงทะเบียน</div>
-          <div class="stat-value" id="statUsers">0</div>
-        </div>
-      </div>
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 mt-8 text-center text-xs text-zinc-500 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+    <span>Anyware music • Shared Music Queue</span>
+    <button onclick="openGuideModal()" class="text-zinc-400 hover:text-emerald-400 underline underline-offset-4 transition">วิธีเปิดออนไลน์</button>
+    <button onclick="openFirebaseModal()" class="text-zinc-400 hover:text-emerald-400 underline underline-offset-4 transition">ตั้งค่า Firebase</button>
+  </footer>
 
-      <div class="card admin-section">
-        <h3>⚙️ ตั้งค่าระบบและประกาศ (เฉพาะแอดมิน)</h3>
-        <div class="switch-row">
-          <div>
-            <div style="font-weight:600">เปิดรับเพลงจากคนทั่วไป (Guest)</div>
-            <div style="font-size:12px;color:var(--muted)">หากปิด คนทั่วไปจะส่งเพลงไม่ได้ แต่แอดมินยังเพิ่มได้</div>
-          </div>
-          <input type="checkbox" id="adminAllowSubmissions" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
-        </div>
-        <div class="switch-row">
-          <div>
-            <div style="font-weight:600">อนุญาตให้คนทั่วไปเข้าหน้า Host (จอหลัก)</div>
-            <div style="font-size:12px;color:var(--muted)">หากปิด คนทั่วไปจะเห็นและใช้ได้เฉพาะหน้า Guest ส่งเพลง</div>
-          </div>
-          <input type="checkbox" id="adminAllowGuestHost" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
-        </div>
-        <div class="field" style="margin-top:12px">
-          <label>ข้อความประกาศถึงทุกเครื่อง</label>
-          <div style="display:flex;gap:8px">
-            <input type="text" id="adminAnnouncementInput" placeholder="เช่น คืนนี้ปิดรับเพลงตอนเที่ยงคืนครับ" style="flex:1" />
-            <button class="btn btn-admin" onclick="saveGlobalSettings()">บันทึกประกาศ</button>
-          </div>
-        </div>
-      </div>
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-zinc-800/90 px-4 py-2 flex justify-around">
+    <button id="navHostMobile" onclick="switchMode('host')" class="flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-medium transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+      Host
+    </button>
+    <button id="navGuestMobile" onclick="switchMode('guest')" class="flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-medium transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+      </svg>
+      Guest (ส่งเพลง)
+    </button>
+  </nav>
 
-      <div class="card admin-section">
-        <h3>🏠 จัดการทุกห้องและคิวเพลง</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>รหัสห้อง</th>
-                <th>เพลงที่กำลังเล่น</th>
-                <th>จำนวนคิว</th>
-                <th>จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="adminRoomsTable">
-              <tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white shadow-2xl"></div>
 
-      <div class="card admin-section">
-        <h3>👥 จัดการสมาชิกและสิทธิ์ (Admin / User)</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>อีเมล / ชื่อผู้ใช้</th>
-                <th>ชื่อที่แสดง</th>
-                <th>สิทธิ์</th>
-                <th>จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="adminUsersTable">
-              <tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>
-            </tbody>
-          </table>
-        </div>
+  <!-- Firebase Modal -->
+  <div id="firebaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass rounded-2xl max-w-lg w-full p-5 space-y-4 border border-zinc-700/80">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">ตั้งค่าออนไลน์ (Firebase)</h3>
+        <button onclick="closeModal('firebaseModal')" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-    </section>
-  </div>
-
-  <!-- AUTH MODAL -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="authModalTitle">สมัครสมาชิก</h2>
-        <button class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>อีเมล หรือ ชื่อผู้ใช้</label>
-        <input type="text" id="authUsername" placeholder="เช่น chumpon@anyware.co.th หรือ somchai" />
-      </div>
-      <div class="field" id="authDisplayWrap">
-        <label>ชื่อที่แสดง</label>
-        <input type="text" id="authDisplay" placeholder="เช่น ชุมพล" />
-      </div>
-      <div class="field">
-        <label>รหัสผ่าน</label>
-        <input type="password" id="authPassword" placeholder="อย่างน้อย 4 ตัวอักษร" />
-      </div>
-      <div id="authHint" style="font-size:12px;color:var(--muted);margin-bottom:8px">
-        *บัญชีผู้ดูแลเริ่มต้น: <strong>chumpon@anyware.co.th</strong> (หากยังไม่มีแอดมิน ผู้สมัครคนแรกจะได้สิทธิ์ Admin)
-      </div>
-      <div class="modal-actions">
-        <button class="btn" onclick="toggleAuthMode()" id="btnSwitchAuthMode">มีบัญชีแล้ว? เข้าสู่ระบบ</button>
-        <button class="btn btn-primary" onclick="submitAuth()" id="btnAuthSubmit">สมัครสมาชิก</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- FIREBASE MODAL -->
-  <div class="modal-backdrop" id="firebaseModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>ตั้งค่าออนไลน์ (Firebase)</h2>
-        <button class="btn btn-sm" onclick="closeModal('firebaseModal')">✕</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:0">
-        ระบบฝังค่าโปรเจกต์ <code>ck25-8d89e</code> ไว้ให้แล้วเพื่อให้ทุกเครื่องออนไลน์อัตโนมัติ แก้ไขได้เฉพาะเมื่อต้องการเปลี่ยนโปรเจกต์
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        วางค่า <code class="text-emerald-400">firebaseConfig</code> แบบ JSON (ต้องมี <code class="text-emerald-400">databaseURL</code>) เพื่อให้เพื่อนคนละวงเน็ตส่งเพลงเข้าคิวเดียวกันแบบ Real-time ได้ หากยังไม่ใส่ แอปจะทำงานในโหมดทดสอบข้ามแท็บภายในเครื่อง
       </p>
-      <textarea id="firebaseConfigInput" rows="8" style="width:100%;font-family:monospace;font-size:12px"></textarea>
-      <div class="diag-note" id="firebaseDiagText"></div>
-      <div class="modal-actions">
-        <button class="btn btn-danger" onclick="resetFirebaseDefault()">คืนค่าเริ่มต้น</button>
-        <button class="btn" onclick="closeModal('firebaseModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveFirebaseConfig()">บันทึกและเชื่อมต่อ</button>
+      <textarea id="firebaseConfigInput" rows="7" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+  "projectId": "..."
+}' class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs font-mono text-zinc-200 focus:outline-none focus:border-emerald-500"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="clearFirebaseConfig()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-rose-300 transition">
+          ล้างค่า (ใช้โหมดในเครื่อง)
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('firebaseModal')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-white transition">ยกเลิก</button>
+          <button onclick="saveFirebaseConfig()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition">บันทึกและเชื่อมต่อ</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Hosting Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass rounded-2xl max-w-lg w-full p-5 space-y-4 border border-zinc-700/80 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">วิธีเปิด Anyware music ออนไลน์</h3>
+        <button onclick="closeModal('guideModal')" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <ol class="space-y-3 text-xs text-zinc-300 list-decimal list-inside leading-relaxed">
+        <li>เปลี่ยนชื่อไฟล์นี้เป็น <code class="text-emerald-400">index.html</code></li>
+        <li>อัปโหลดขึ้นโฮสต์ฟรีที่มี HTTPS เช่น <strong>Netlify Drop</strong> (ลากไฟล์วางได้เลย) หรือ <strong>GitHub Pages</strong></li>
+        <li>สร้างโปรเจกต์ใน <strong>Firebase Console</strong> → เปิด <strong>Realtime Database</strong> (โหมดทดสอบสำหรับเริ่มต้น)</li>
+        <li>คัดลอก <code>firebaseConfig</code> ที่มี <code>databaseURL</code> มาวางในปุ่ม <strong>ตั้งค่าออนไลน์ (Firebase)</strong> แล้วกดบันทึก</li>
+        <li>คัดลอกลิงก์ห้องส่งให้เพื่อนเปิดบนมือถือได้ทันที! (บนมือถือสามารถกด Add to Home Screen เพื่อติดตั้งเหมือนแอปได้)</li>
+      </ol>
+      <div class="text-right">
+        <button onclick="closeModal('guideModal')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition">เข้าใจแล้ว</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCSbfWzfWzqUuUuHeZ2s9lMHLo6CvA98XA",
-      authDomain: "ck25-8d89e.firebaseapp.com",
-      databaseURL: "https://ck25-8d89e-default-rtdb.firebaseio.com",
-      projectId: "ck25-8d89e",
-      storageBucket: "ck25-8d89e.firebasestorage.app",
-      messagingSenderId: "875657963559",
-      appId: "1:875657963559:web:f3c815a1d813cad3750602",
-      measurementId: "G-JEPHD0EQQM"
-    };
+    // ============================================================
+    // ฝังค่า Firebase Config ถาวรได้ที่นี่ (ถ้าไม่ใส่จะใช้โหมด Local หรือค่าที่กรอกในหน้าตั้งค่า)
+    // ============================================================
+    const DEFAULT_FIREBASE_CONFIG = null;
 
-    const SEED_ADMIN = {
-      email: "chumpon@anyware.co.th",
-      displayName: "Chumpon (Admin)",
-      plainPass: "0899778864_Zxcv",
-      role: "admin"
-    };
+    // App State
+    const urlParams = new URLSearchParams(window.location.search);
+    let roomCode = (urlParams.get('room') || localStorage.getItem('anyware_room') || generateRoomCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (roomCode.length < 4) roomCode = generateRoomCode();
+    let currentMode = urlParams.get('mode') === 'guest' ? 'guest' : 'host';
 
+    let queue = [];
+    let currentTrack = null;
+    let isFirebaseActive = false;
     let db = null;
-    let isOnline = false;
-    let lastConnError = '';
-    let currentRoom = (new URLSearchParams(location.search).get('room') || '6PUTNS').toUpperCase();
-    let currentMode = 'host';
-    let currentUser = null;
-    try { currentUser = JSON.parse(localStorage.getItem('anyware_user') || 'null'); } catch (e) {}
-    let globalSettings = { allowSubmissions: true, allowGuestHost: true, announcement: '' };
-    let roomData = { current: null, queue: {} };
+    let roomRef = null;
+    let broadcastChannel = null;
+
+    // YouTube Player State
     let ytPlayer = null;
-    let ytApiReady = false;
-    let lastPlayedVideoId = null;
-    let authMode = 'register';
+    let ytReady = false;
+    let isMuted = false;
+
+    // Utilities
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function setConnStatus(online, text, errMsg) {
-      isOnline = !!online;
-      lastConnError = errMsg || '';
-      const dot = document.getElementById('connDot');
-      const label = document.getElementById('connText');
-      dot.classList.toggle('online', isOnline);
-      label.textContent = text;
-    }
-
-    function normalizeUserKey(raw) {
-      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
-    }
-
-    async function hashPassword(pw) {
-      const text = 'anyware_' + pw;
-      try {
-        if (window.crypto && crypto.subtle && window.isSecureContext) {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-      } catch (e) {}
-      let h1 = 0x811c9dc5;
-      for (let i = 0; i < text.length; i++) {
-        h1 ^= text.charCodeAt(i);
-        h1 = Math.imul(h1, 0x01000193);
-      }
-      return 'fnv_' + (h1 >>> 0).toString(16);
-    }
-
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const existing = document.querySelector(`script[src="${src}"]`);
-        if (existing) {
-          if (existing.dataset.loaded === '1') return resolve();
-          existing.addEventListener('load', () => resolve(), { once: true });
-          existing.addEventListener('error', () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src)), { once: true });
-          return;
-        }
-        const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.onload = () => { s.dataset.loaded = '1'; resolve(); };
-        s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src));
-        document.head.appendChild(s);
-      });
-    }
-
-    function getActiveConfig() {
-      try {
-        const saved = localStorage.getItem('anyware_firebase_config');
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return DEFAULT_FIREBASE_CONFIG;
-    }
-
-    async function ensureSeedAdmin() {
-      if (!db) return;
-      try {
-        const key = normalizeUserKey(SEED_ADMIN.email);
-        const snap = await db.ref('users/' + key).once('value');
-        if (!snap.exists()) {
-          const realHash = await hashPassword(SEED_ADMIN.plainPass);
-          await db.ref('users/' + key).set({
-            username: key,
-            email: SEED_ADMIN.email,
-            displayName: SEED_ADMIN.displayName,
-            pwHash: realHash,
-            role: 'admin',
-            createdAt: Date.now()
-          });
-        }
-      } catch (e) {
-        console.warn('Seed admin skipped:', e);
-      }
-    }
-
-    function subscribeGlobalSettings() {
-      if (!db) return;
-      db.ref('settings').on('value', snap => {
-        const val = snap.val() || {};
-        globalSettings = {
-          allowSubmissions: val.allowSubmissions !== false,
-          allowGuestHost: val.allowGuestHost !== false,
-          announcement: val.announcement || ''
-        };
-        applyPermissionsUI();
-      }, err => {
-        setConnStatus(false, 'เชื่อมต่อ Firebase มีปัญหา', err.message);
-      });
-    }
-
-    function subscribeRoom(code) {
-      currentRoom = (code || '6PUTNS').toUpperCase();
-      document.getElementById('roomCodeInput').value = currentRoom;
-      document.getElementById('guestRoomLabel').textContent = currentRoom;
-      try {
-        const url = new URL(location.href);
-        url.searchParams.set('room', currentRoom);
-        history.replaceState({}, '', url);
-      } catch (e) {}
-
-      if (!db) return;
-      db.ref('rooms/' + currentRoom).off();
-      db.ref('rooms/' + currentRoom).on('value', snap => {
-        roomData = snap.val() || { current: null, queue: {} };
-        renderRoom();
-      }, err => {
-        setConnStatus(false, 'อ่านข้อมูลห้องไม่ได้', err.message);
-      });
-    }
-
-    async function initFirebase() {
-      setConnStatus(false, 'กำลังโหลด Firebase...');
-      const cdns = [
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-        'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.min.js'
-      ];
-      const dbCdns = [
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
-        'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.min.js'
-      ];
-
-      let loaded = false;
-      for (let i = 0; i < cdns.length; i++) {
-        try {
-          await loadScript(cdns[i]);
-          await loadScript(dbCdns[i]);
-          loaded = true;
-          break;
-        } catch (e) {
-          lastConnError = e.message;
-        }
-      }
-
-      if (!loaded || typeof firebase === 'undefined') {
-        setConnStatus(false, 'โหมดออฟไลน์ (CDN ถูกบล็อก)', lastConnError);
-        return;
-      }
-
-      const cfg = getActiveConfig();
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(cfg);
-        db = firebase.database();
-
-        db.ref('.info/connected').on('value', snap => {
-          const connected = !!snap.val();
-          if (connected) {
-            setConnStatus(true, 'ออนไลน์ (Firebase)');
-          } else {
-            setConnStatus(false, 'กำลังเชื่อมต่อ Firebase...', 'รอการตอบกลับจาก Realtime Database');
-          }
-        });
-
-        await ensureSeedAdmin();
-        subscribeGlobalSettings();
-        subscribeRoom(currentRoom);
-      } catch (err) {
-        setConnStatus(false, 'เชื่อมต่อ Firebase ล้มเหลว', err.message);
-      }
-    }
-
-    function initYouTube() {
-      window.onYouTubeIframeAPIReady = function () {
-        ytApiReady = true;
-        try {
-          ytPlayer = new YT.Player('yt-player', {
-            height: '100%', width: '100%',
-            playerVars: { autoplay: 1, rel: 0 },
-            events: {
-              onReady: () => {
-                if (roomData && roomData.current && roomData.current.videoId) {
-                  lastPlayedVideoId = roomData.current.videoId;
-                  ytPlayer.loadVideoById(roomData.current.videoId);
-                }
-              },
-              onStateChange: e => { if (e.data === YT.PlayerState.ENDED) playNext(); },
-              onError: () => playNext()
-            }
-          });
-        } catch (e) {}
-      };
-      loadScript('https://www.youtube.com/iframe_api').catch(() => {});
-    }
-
-    function extractVideoId(url) {
+    function extractYouTubeId(url) {
       if (!url) return null;
-      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
+      const trimmed = url.trim();
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+        /[?&]v=([a-zA-Z0-9_-]{11})/,
+        /^([a-zA-Z0-9_-]{11})$/
+      ];
+      for (const p of patterns) {
+        const m = trimmed.match(p);
+        if (m && m[1]) return m[1];
+      }
+      return null;
     }
 
     async function fetchVideoTitle(videoId) {
       try {
-        const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
-        if (r.ok) {
-          const j = await r.json();
-          return j.title || 'YouTube Video';
+        const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.title) return data.title;
         }
       } catch (e) {}
-      return 'YouTube Video (' + videoId + ')';
+      return `YouTube Video (${videoId})`;
     }
 
-    async function previewSong(url) {
-      const id = extractVideoId(url);
-      const box = document.getElementById('guestPreview');
-      if (!id) { box.classList.remove('show'); return; }
-      document.getElementById('previewThumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
-      document.getElementById('previewTitle').textContent = 'กำลังดึงชื่อเพลง...';
-      box.classList.add('show');
-      document.getElementById('previewTitle').textContent = await fetchVideoTitle(id);
+    function getShareUrl() {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?room=${roomCode}&mode=guest`;
     }
 
-    async function pasteToGuest() {
+    function updateShareUI() {
+      const link = getShareUrl();
+      document.getElementById('roomCodeInput').value = roomCode;
+      document.getElementById('shareRoomCodeText').textContent = roomCode;
+      document.getElementById('guestRoomCodeText').textContent = roomCode;
+      document.getElementById('shareLinkInput').value = link;
+      document.getElementById('openGuestLink').href = link;
+      localStorage.setItem('anyware_room', roomCode);
+    }
+
+    // Mode Switching
+    function switchMode(mode) {
+      currentMode = mode;
+      const hostView = document.getElementById('hostView');
+      const guestView = document.getElementById('guestView');
+      const navHostD = document.getElementById('navHostDesktop');
+      const navGuestD = document.getElementById('navGuestDesktop');
+      const navHostM = document.getElementById('navHostMobile');
+      const navGuestM = document.getElementById('navGuestMobile');
+      const modeBadge = document.getElementById('modeBadge');
+
+      if (mode === 'host') {
+        hostView.classList.remove('hidden');
+        guestView.classList.add('hidden');
+        navHostD.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-500 text-zinc-950 transition';
+        navGuestD.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition';
+        navHostM.className = 'flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-semibold text-emerald-400 bg-emerald-500/10 transition';
+        navGuestM.className = 'flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-medium text-zinc-400 transition';
+        modeBadge.innerHTML = 'เปิดโหมด <strong class="text-emerald-400">Host</strong> เพื่อเล่นเพลงจากคิวอัตโนมัติ';
+      } else {
+        hostView.classList.add('hidden');
+        guestView.classList.remove('hidden');
+        navGuestD.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-500 text-zinc-950 transition';
+        navHostD.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition';
+        navGuestM.className = 'flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-semibold text-emerald-400 bg-emerald-500/10 transition';
+        navHostM.className = 'flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-medium text-zinc-400 transition';
+        modeBadge.innerHTML = 'เปิดโหมด <strong class="text-emerald-400">Guest</strong> ส่งเพลงเข้าคิวได้ทันที';
+      }
+    }
+
+    // Room Actions
+    function applyRoomCode() {
+      const val = document.getElementById('roomCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (val.length < 3) {
+        showToast('กรุณาใส่รหัสห้องอย่างน้อย 3 ตัวอักษร');
+        return;
+      }
+      roomCode = val;
+      updateShareUI();
+      connectRoom();
+      showToast(`เข้าห้อง ${roomCode} แล้ว`);
+    }
+
+    function createNewRoom() {
+      roomCode = generateRoomCode();
+      updateShareUI();
+      connectRoom();
+      showToast(`สร้างห้องใหม่ ${roomCode}`);
+    }
+
+    // Share Actions
+    async function copyShareLink() {
+      const link = getShareUrl();
+      const btn = document.getElementById('copyLinkBtn');
       try {
-        const text = await navigator.clipboard.readText();
-        document.getElementById('guestUrl').value = text;
-        previewSong(text);
-      } catch (e) { showToast('กรุณาวางลิงก์ด้วยตัวเอง (Ctrl+V)'); }
+        await navigator.clipboard.writeText(link);
+      } catch (e) {
+        const input = document.getElementById('shareLinkInput');
+        input.select();
+        document.execCommand('copy');
+      }
+      btn.textContent = 'คัดลอกแล้ว!';
+      setTimeout(() => { btn.textContent = 'คัดลอกลิงก์'; }, 1800);
+      showToast('คัดลอกลิงก์ห้องเรียบร้อยแล้ว');
     }
 
-    async function submitSong(source) {
-      const isAdmin = currentUser && currentUser.role === 'admin';
-      if (!globalSettings.allowSubmissions && !isAdmin) return showToast('แอดมินปิดรับส่งเพลงชั่วคราว');
-      const urlInput = document.getElementById(source === 'host' ? 'hostQuickUrl' : 'guestUrl');
-      const id = extractVideoId(urlInput.value.trim());
-      if (!id) return showToast('กรุณาวางลิงก์ YouTube ให้ถูกต้อง');
+    async function nativeShareLink() {
+      const link = getShareUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Anyware music',
+            text: `มาส่งเพลงเข้าห้อง ${roomCode} บน Anyware music กัน!`,
+            url: link
+          });
+        } catch (e) {}
+      } else {
+        copyShareLink();
+      }
+    }
 
-      const btn = document.getElementById('btnGuestSubmit');
-      if (source === 'guest') { btn.disabled = true; btn.textContent = 'กำลังส่งเพลง...'; }
+    // Sync Layer (Firebase Realtime Database OR BroadcastChannel/localStorage)
+    function getStoredFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.databaseURL) return DEFAULT_FIREBASE_CONFIG;
+      try {
+        const raw = localStorage.getItem('anyware_firebase_config');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed.databaseURL ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
 
-      const by = source === 'host'
-        ? (currentUser ? currentUser.displayName : 'Host')
-        : (document.getElementById('guestName').value.trim() || (currentUser ? currentUser.displayName : 'Guest'));
-      const title = await fetchVideoTitle(id);
-      const song = {
-        videoId: id, title, by,
-        thumb: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
-        createdAt: Date.now()
+    function initSyncBackend() {
+      const cfg = getStoredFirebaseConfig();
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+
+      if (cfg && typeof firebase !== 'undefined') {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(cfg);
+          db = firebase.database();
+          isFirebaseActive = true;
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          txt.textContent = 'ออนไลน์ (Firebase)';
+        } catch (e) {
+          console.error('Firebase init failed:', e);
+          isFirebaseActive = false;
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          txt.textContent = 'โหมดทดสอบในเครื่อง';
+        }
+      } else {
+        isFirebaseActive = false;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'โหมดทดสอบในเครื่อง';
+      }
+      connectRoom();
+    }
+
+    function connectRoom() {
+      if (roomRef) {
+        roomRef.off();
+        roomRef = null;
+      }
+      if (broadcastChannel) {
+        broadcastChannel.close();
+        broadcastChannel = null;
+      }
+
+      if (isFirebaseActive && db) {
+        roomRef = db.ref(`rooms/${roomCode}`);
+        roomRef.on('value', (snap) => {
+          const data = snap.val() || {};
+          const rawQ = data.queue || {};
+          queue = Object.keys(rawQ)
+            .map(k => ({ id: k, ...rawQ[k] }))
+            .sort((a, b) => (a.order ?? a.addedAt) - (b.order ?? b.addedAt));
+          currentTrack = data.currentTrack || null;
+          renderAll();
+          if (currentMode === 'host' && !currentTrack && queue.length > 0) {
+            playNext();
+          }
+        });
+      } else {
+        loadLocalState();
+        if (typeof BroadcastChannel !== 'undefined') {
+          broadcastChannel = new BroadcastChannel(`anyware_music_${roomCode}`);
+          broadcastChannel.onmessage = () => {
+            loadLocalState();
+          };
+        }
+      }
+    }
+
+    function localKey() { return `anyware_state_${roomCode}`; }
+
+    function loadLocalState() {
+      try {
+        const data = JSON.parse(localStorage.getItem(localKey()) || '{}');
+        queue = Array.isArray(data.queue) ? data.queue : [];
+        currentTrack = data.currentTrack || null;
+      } catch (e) {
+        queue = [];
+        currentTrack = null;
+      }
+      renderAll();
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(localKey(), JSON.stringify({ queue, currentTrack }));
+      if (broadcastChannel) broadcastChannel.postMessage({ updated: Date.now() });
+      renderAll();
+    }
+
+    async function addTrackToQueue(videoId, title, requestedBy) {
+      const item = {
+        videoId,
+        title,
+        requestedBy: requestedBy || 'ไม่ระบุชื่อ',
+        addedAt: Date.now(),
+        order: Date.now()
       };
 
-      try {
-        if (db) {
-          if (!roomData.current) await db.ref(`rooms/${currentRoom}/current`).set(song);
-          else await db.ref(`rooms/${currentRoom}/queue`).push(song);
-        } else {
-          if (!roomData.current) roomData.current = song;
-          else {
-            roomData.queue = roomData.queue || {};
-            roomData.queue['local_' + Date.now()] = song;
-          }
-          renderRoom();
+      if (isFirebaseActive && roomRef) {
+        const newRef = roomRef.child('queue').push();
+        await newRef.set(item);
+      } else {
+        item.id = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        queue.push(item);
+        if (currentMode === 'host' && !currentTrack) {
+          currentTrack = queue.shift();
+          loadTrackOnPlayer(currentTrack);
         }
-        urlInput.value = '';
-        document.getElementById('guestPreview').classList.remove('show');
-        showToast('เพิ่มเพลงเข้าคิวเรียบร้อยแล้ว!');
-      } catch (err) {
-        showToast('ส่งเพลงไม่สำเร็จ: ' + err.message);
-      } finally {
-        if (source === 'guest') { btn.disabled = false; btn.textContent = 'ส่งเพลงเข้าคิว'; }
+        saveLocalState();
       }
     }
 
-    function renderRoom() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
-      const cur = roomData.current;
-      document.getElementById('nowTitle').textContent = cur ? cur.title : 'ยังไม่มีเพลงในคิว';
-      document.getElementById('nowMeta').textContent = cur ? `ขอโดย ${cur.by}` : 'เพิ่มเพลงจากโหมด Guest หรือช่องด้านขวา';
+    function setCurrentTrack(track) {
+      currentTrack = track || null;
+      if (isFirebaseActive && roomRef) {
+        roomRef.child('currentTrack').set(currentTrack);
+      } else {
+        saveLocalState();
+      }
+      loadTrackOnPlayer(currentTrack);
+    }
 
-      if (cur && cur.videoId && cur.videoId !== lastPlayedVideoId && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-        lastPlayedVideoId = cur.videoId;
-        ytPlayer.loadVideoById(cur.videoId);
+    function removeQueueItem(id) {
+      if (isFirebaseActive && roomRef) {
+        roomRef.child(`queue/${id}`).remove();
+      } else {
+        queue = queue.filter(i => i.id !== id);
+        saveLocalState();
+      }
+    }
+
+    function moveQueueUp(index) {
+      if (index <= 0) return;
+      if (isFirebaseActive && roomRef) {
+        const curr = queue[index];
+        const prev = queue[index - 1];
+        const currOrder = curr.order ?? curr.addedAt;
+        const prevOrder = prev.order ?? prev.addedAt;
+        roomRef.child(`queue/${curr.id}/order`).set(prevOrder - 1);
+        roomRef.child(`queue/${prev.id}/order`).set(currOrder);
+      } else {
+        const tmp = queue[index - 1];
+        queue[index - 1] = queue[index];
+        queue[index] = tmp;
+        saveLocalState();
+      }
+    }
+
+    function playNow(id) {
+      const target = queue.find(i => i.id === id);
+      if (!target) return;
+      if (isFirebaseActive && roomRef) {
+        roomRef.child(`queue/${id}`).remove();
+        setCurrentTrack(target);
+      } else {
+        queue = queue.filter(i => i.id !== id);
+        setCurrentTrack(target);
+      }
+    }
+
+    function playNext() {
+      if (queue.length === 0) {
+        setCurrentTrack(null);
+        return;
+      }
+      const next = queue[0];
+      if (isFirebaseActive && roomRef) {
+        roomRef.child(`queue/${next.id}`).remove();
+        setCurrentTrack(next);
+      } else {
+        queue.shift();
+        setCurrentTrack(next);
+      }
+    }
+
+    function clearQueue() {
+      if (!confirm('ต้องการล้างคิวเพลงทั้งหมดใช่ไหม?')) return;
+      if (isFirebaseActive && roomRef) {
+        roomRef.child('queue').remove();
+      } else {
+        queue = [];
+        saveLocalState();
+      }
+    }
+
+    // Form Handlers
+    async function handleQuickAdd(e, source) {
+      e.preventDefault();
+      const input = document.getElementById('hostAddUrl');
+      const id = extractYouTubeId(input.value);
+      if (!id) {
+        showToast('ลิงก์ YouTube ไม่ถูกต้อง');
+        return;
+      }
+      input.value = '';
+      showToast('กำลังดึงชื่อเพลง...');
+      const title = await fetchVideoTitle(id);
+      await addTrackToQueue(id, title, 'Host');
+      showToast(`เพิ่ม "${title}" แล้ว`);
+    }
+
+    async function handleGuestSubmit(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('guestNameInput');
+      const urlInput = document.getElementById('guestUrlInput');
+      const btn = document.getElementById('guestSubmitBtn');
+      const id = extractYouTubeId(urlInput.value);
+      if (!id) {
+        showToast('กรุณาวางลิงก์ YouTube ที่ถูกต้อง');
+        return;
+      }
+      const name = nameInput.value.trim() || 'เพื่อน';
+      localStorage.setItem('anyware_guest_name', name);
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่งเพลง...';
+      const title = await fetchVideoTitle(id);
+      await addTrackToQueue(id, title, name);
+
+      urlInput.value = '';
+      document.getElementById('guestPreview').classList.add('hidden');
+      btn.disabled = false;
+      btn.textContent = 'ส่งเพลงเข้าคิวเลย';
+      showToast('ส่งเพลงเข้าคิวแล้ว!');
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        const input = document.getElementById('guestUrlInput');
+        input.value = text;
+        updateGuestPreview();
+      } catch (e) {
+        showToast('กดค้างที่ช่องแล้วเลือก "วาง" ได้เลย');
+      }
+    }
+
+    async function updateGuestPreview() {
+      const val = document.getElementById('guestUrlInput').value;
+      const id = extractYouTubeId(val);
+      const box = document.getElementById('guestPreview');
+      if (!id) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('guestPreviewThumb').src = `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
+      document.getElementById('guestPreviewTitle').textContent = 'กำลังดึงชื่อเพลง...';
+      const title = await fetchVideoTitle(id);
+      document.getElementById('guestPreviewTitle').textContent = title;
+    }
+
+    // Rendering
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      // Now playing Host
+      const empty = document.getElementById('playerEmptyState');
+      const titleEl = document.getElementById('nowPlayingTitle');
+      const metaEl = document.getElementById('nowPlayingMeta');
+      if (currentTrack) {
+        empty.classList.add('hidden');
+        titleEl.textContent = currentTrack.title;
+        metaEl.textContent = `ขอโดย ${currentTrack.requestedBy || 'เพื่อน'}`;
+        if (currentMode === 'host' && ytReady && ytPlayer && ytPlayer.getVideoData) {
+          const playingId = ytPlayer.getVideoData()?.video_id;
+          if (playingId !== currentTrack.videoId) {
+            loadTrackOnPlayer(currentTrack);
+          }
+        }
+      } else {
+        empty.classList.remove('hidden');
+        titleEl.textContent = '—';
+        metaEl.textContent = 'รอเพลงจากคิว...';
       }
 
-      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-      document.getElementById('hostQueueCount').textContent = items.length;
-      document.getElementById('guestQueueCount').textContent = items.length;
-
-      const html = items.length
-        ? items.map(([key, s]) => `
-          <div class="queue-item">
-            <img src="${s.thumb || `https://img.youtube.com/vi/${s.videoId}/hqdefault.jpg`}" alt="" />
-            <div class="queue-info">
-              <div class="queue-title">${escapeHtml(s.title)}</div>
-              <div class="queue-by">ขอโดย ${escapeHtml(s.by)}</div>
+      // Host Queue
+      document.getElementById('hostQueueCount').textContent = queue.length;
+      const hList = document.getElementById('hostQueueList');
+      if (queue.length === 0) {
+        hList.innerHTML = `<div class="text-center py-10 text-xs text-zinc-500">คิวว่างอยู่ ลองส่งลิงก์ให้เพื่อนเพิ่มเพลงได้เลย</div>`;
+      } else {
+        hList.innerHTML = queue.map((item, idx) => `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 hover:border-zinc-700 transition group">
+            <img src="https://img.youtube.com/vi/${item.videoId}/default.jpg" alt="" class="w-16 h-11 rounded-lg object-cover bg-zinc-800 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-zinc-400 truncate">#${idx + 1} • ขอโดย ${escapeHtml(item.requestedBy)}</p>
             </div>
-            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteSong('${currentRoom}','${key}')">ลบ</button>` : ''}
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="playNow('${item.id}')" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 transition" title="เล่นทันที">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button onclick="moveQueueUp(${idx})" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}" title="เลื่อนขึ้น">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+              </button>
+              <button onclick="removeQueueItem('${item.id}')" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 transition" title="ลบ">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
           </div>
-        `).join('')
-        : '<div class="empty">คิวว่างอยู่ ลองส่งลิงก์ให้เพื่อนเพิ่มเพลงได้เลย</div>';
+        `).join('');
+      }
 
-      document.getElementById('hostQueueList').innerHTML = html;
-      document.getElementById('guestQueueList').innerHTML = html;
+      // Guest Now Playing & Queue
+      const gNowBox = document.getElementById('guestNowPlayingBox');
+      if (currentTrack) {
+        gNowBox.classList.remove('hidden');
+        document.getElementById('guestNowPlayingThumb').src = `https://img.youtube.com/vi/${currentTrack.videoId}/default.jpg`;
+        document.getElementById('guestNowPlayingTitle').textContent = currentTrack.title;
+      } else {
+        gNowBox.classList.add('hidden');
+      }
+
+      document.getElementById('guestQueueCount').textContent = queue.length;
+      const gList = document.getElementById('guestQueueList');
+      if (queue.length === 0) {
+        gList.innerHTML = `<div class="text-center py-6 text-xs text-zinc-500">ยังไม่มีเพลงรอในคิว</div>`;
+      } else {
+        gList.innerHTML = queue.map((item, idx) => `
+          <div class="flex items-center gap-3 p-2 rounded-xl bg-zinc-900/60 border border-zinc-800/70">
+            <span class="text-xs font-mono text-zinc-500 w-5 text-center">${idx + 1}</span>
+            <img src="https://img.youtube.com/vi/${item.videoId}/default.jpg" alt="" class="w-12 h-8 rounded object-cover bg-zinc-800 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-medium text-white truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-zinc-400 truncate">โดย ${escapeHtml(item.requestedBy)}</p>
+            </div>
+          </div>
+        `).join('');
+      }
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // YouTube IFrame API
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayer', {
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          autoplay: 1,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            ytPlayer.setVolume(80);
+            if (currentMode === 'host' && currentTrack) {
+              loadTrackOnPlayer(currentTrack);
+            }
+          },
+          onStateChange: (event) => {
+            const label = document.getElementById('playPauseLabel');
+            const icon = document.getElementById('playPauseIcon');
+            if (event.data === YT.PlayerState.PLAYING) {
+              label.textContent = 'หยุด';
+              icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.CUED) {
+              label.textContent = 'เล่น';
+              icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            } else if (event.data === YT.PlayerState.ENDED) {
+              playNext();
+            }
+          },
+          onError: (event) => {
+            // Auto-skip on embed-disabled/unavailable errors (101, 150, 153, 100)
+            if ([100, 101, 150, 153].includes(event.data)) {
+              const badge = document.getElementById('errorNotice');
+              badge.classList.remove('hidden');
+              setTimeout(() => {
+                badge.classList.add('hidden');
+                playNext();
+              }, 2000);
+            }
+          }
+        }
+      });
+    };
+
+    function loadTrackOnPlayer(track) {
+      if (!ytReady || !ytPlayer) return;
+      if (track && track.videoId) {
+        ytPlayer.loadVideoById(track.videoId);
+      } else {
+        ytPlayer.stopVideo();
+      }
     }
 
-    function togglePlay() {
-      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return showToast('เครื่องเล่น YouTube กำลังเตรียมพร้อม');
-      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+    function togglePlayPause() {
+      if (!ytReady || !ytPlayer) return;
+      const state = ytPlayer.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
       else ytPlayer.playVideo();
     }
 
-    function changeVolume(v) {
-      if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(Number(v));
-    }
-
-    async function playNext() {
-      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-      if (!items.length) {
-        if (db) await db.ref(`rooms/${currentRoom}/current`).remove();
-        roomData.current = null;
-        lastPlayedVideoId = null;
-        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
-        renderRoom();
-        return;
-      }
-      const [key, nextSong] = items[0];
-      if (db) {
-        await db.ref(`rooms/${currentRoom}/current`).set(nextSong);
-        await db.ref(`rooms/${currentRoom}/queue/${key}`).remove();
-      } else {
-        roomData.current = nextSong;
-        delete roomData.queue[key];
-        renderRoom();
-      }
-    }
-
-    async function deleteSong(room, key) {
-      if (!isAdminCheck()) return;
-      if (db) await db.ref(`rooms/${room}/queue/${key}`).remove();
-      else if (roomData.queue) delete roomData.queue[key];
-      renderRoom();
-      showToast('ลบเพลงออกจากคิวแล้ว');
-    }
-
-    async function clearCurrentQueue() {
-      if (!isAdminCheck()) return;
-      if (db) await db.ref(`rooms/${currentRoom}/queue`).remove();
-      roomData.queue = {};
-      renderRoom();
-      showToast('ล้างคิวห้อง ' + currentRoom + ' แล้ว');
-    }
-
-    function joinRoom() {
-      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
-      if (!code) return;
-      subscribeRoom(code);
-      showToast('เข้าห้อง ' + code);
-    }
-
-    function randomRoom() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      subscribeRoom(code);
-    }
-
-    function copyShareLink() {
-      try {
-        navigator.clipboard.writeText(location.href).then(() => showToast('คัดลอกลิงก์ห้องแล้ว'));
-      } catch (e) { showToast('คัดลอกไม่สำเร็จ กรุณาก๊อปปี้จากช่อง URL'); }
-    }
-
-    function switchMode(mode) {
-      const isAdmin = currentUser && currentUser.role === 'admin';
-      if (mode === 'admin' && !isAdmin) return showToast('หน้านี้เฉพาะแอดมินเท่านั้น');
-      if (mode === 'host' && !globalSettings.allowGuestHost && !isAdmin) {
-        return showToast('แอดมินจำกัดสิทธิ์ให้คนทั่วไปใช้เฉพาะหน้า Guest');
-      }
-      currentMode = mode;
-      document.getElementById('tabHost').classList.toggle('active', mode === 'host');
-      document.getElementById('tabGuest').classList.toggle('active', mode === 'guest');
-      document.getElementById('tabAdmin').classList.toggle('active', mode === 'admin');
-      document.getElementById('viewHost').classList.toggle('hidden', mode !== 'host');
-      document.getElementById('viewGuest').classList.toggle('hidden', mode !== 'guest');
-      document.getElementById('viewAdmin').classList.toggle('hidden', mode !== 'admin');
-      if (mode === 'admin') loadAdminDashboard();
-    }
-
-    function applyPermissionsUI() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
-      document.getElementById('btnOpenRegister').classList.toggle('hidden', !!currentUser);
-      document.getElementById('btnOpenLogin').classList.toggle('hidden', !!currentUser);
-      document.getElementById('btnLogout').classList.toggle('hidden', !currentUser);
-      document.getElementById('userBadge').classList.toggle('hidden', !currentUser);
-      document.getElementById('tabAdmin').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnHostClearQueue').classList.toggle('hidden', !isAdmin);
-      document.getElementById('tabHost').classList.toggle('hidden', !globalSettings.allowGuestHost && !isAdmin);
-      document.getElementById('roomLockBadge').classList.toggle('hidden', globalSettings.allowSubmissions);
-
-      if (currentUser) {
-        document.getElementById('userDisplayName').textContent = currentUser.displayName;
-        const pill = document.getElementById('userRolePill');
-        pill.textContent = isAdmin ? 'ADMIN' : 'USER';
-        pill.className = 'role-pill ' + (isAdmin ? 'role-admin' : 'role-user');
-        document.getElementById('guestName').value = currentUser.displayName;
-      }
-
-      const ann = document.getElementById('globalAnnouncement');
-      if (globalSettings.announcement) {
-        document.getElementById('announcementText').textContent = globalSettings.announcement;
-        ann.classList.add('show');
-      } else {
-        ann.classList.remove('show');
-      }
-
-      if (!globalSettings.allowGuestHost && !isAdmin && currentMode === 'host') switchMode('guest');
-      renderRoom();
-    }
-
-    function openAuthModal(mode) {
-      authMode = mode;
-      document.getElementById('authModalTitle').textContent = mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-      document.getElementById('btnAuthSubmit').textContent = mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-      document.getElementById('btnSwitchAuthMode').textContent = mode === 'register' ? 'มีบัญชีแล้ว? เข้าสู่ระบบ' : 'ยังไม่มีบัญชี? สมัครสมาชิก';
-      document.getElementById('authDisplayWrap').classList.toggle('hidden', mode !== 'register');
-      document.getElementById('authHint').classList.toggle('hidden', mode !== 'register');
-      document.getElementById('authModal').classList.add('open');
-    }
-
-    function toggleAuthMode() {
-      openAuthModal(authMode === 'register' ? 'login' : 'register');
-    }
-
-    async function submitAuth() {
-      const rawUser = document.getElementById('authUsername').value.trim().toLowerCase();
-      const userKey = normalizeUserKey(rawUser);
-      const displayName = document.getElementById('authDisplay').value.trim() || rawUser;
-      const password = document.getElementById('authPassword').value;
-      if (rawUser.length < 3 || password.length < 4) {
-        return showToast('อีเมล/ชื่อผู้ใช้ต้องอย่างน้อย 3 ตัว และรหัสผ่าน 4 ตัวขึ้นไป');
-      }
-      const pwHash = await hashPassword(password);
-
-      if (rawUser === SEED_ADMIN.email.toLowerCase() && password === SEED_ADMIN.plainPass) {
-        if (db) await ensureSeedAdmin();
-        currentUser = { username: userKey, email: SEED_ADMIN.email, displayName: SEED_ADMIN.displayName, role: 'admin' };
-        localStorage.setItem('anyware_user', JSON.stringify(currentUser));
-        closeModal('authModal');
-        applyPermissionsUI();
-        showToast('ยินดีต้อนรับ Admin');
-        return;
-      }
-
-      if (!db) return showToast('ยังไม่สามารถเชื่อมต่อ Firebase ได้ (ลองปิด VPN หรือเช็กเครือข่าย)');
-
-      try {
-        if (authMode === 'register') {
-          const snap = await db.ref('users').once('value');
-          const allUsers = snap.val() || {};
-          if (allUsers[userKey]) return showToast('อีเมลหรือชื่อผู้ใช้นี้มีอยู่แล้ว');
-          const hasAdmin = Object.values(allUsers).some(u => u.role === 'admin');
-          const role = (rawUser === SEED_ADMIN.email.toLowerCase() || !hasAdmin) ? 'admin' : 'user';
-          const userObj = { username: userKey, email: rawUser, displayName, pwHash, role, createdAt: Date.now() };
-          await db.ref('users/' + userKey).set(userObj);
-          currentUser = { username: userKey, email: rawUser, displayName, role };
-          localStorage.setItem('anyware_user', JSON.stringify(currentUser));
-          closeModal('authModal');
-          applyPermissionsUI();
-          showToast(role === 'admin' ? 'สมัครสำเร็จ! คุณได้สิทธิ์ Admin' : 'สมัครสมาชิกสำเร็จ!');
-        } else {
-          const snap = await db.ref('users/' + userKey).once('value');
-          const u = snap.val();
-          if (!u || u.pwHash !== pwHash) return showToast('อีเมล/ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
-          currentUser = { username: u.username, email: u.email || u.username, displayName: u.displayName, role: u.role };
-          localStorage.setItem('anyware_user', JSON.stringify(currentUser));
-          closeModal('authModal');
-          applyPermissionsUI();
-          showToast('ยินดีต้อนรับ ' + u.displayName);
+    function setVolume(val) {
+      document.getElementById('volumeText').textContent = val;
+      if (ytReady && ytPlayer) {
+        ytPlayer.setVolume(Number(val));
+        if (Number(val) > 0 && isMuted) {
+          ytPlayer.unMute();
+          isMuted = false;
         }
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาด: ' + err.message);
       }
     }
 
-    function logout() {
-      currentUser = null;
-      localStorage.removeItem('anyware_user');
-      applyPermissionsUI();
-      if (currentMode === 'admin') switchMode('host');
-      showToast('ออกจากระบบแล้ว');
-    }
-
-    function isAdminCheck() {
-      if (!currentUser || currentUser.role !== 'admin') {
-        showToast('เฉพาะแอดมินเท่านั้น');
-        return false;
+    function toggleMute() {
+      if (!ytReady || !ytPlayer) return;
+      if (isMuted) {
+        ytPlayer.unMute();
+        isMuted = false;
+        document.getElementById('volIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>';
+      } else {
+        ytPlayer.mute();
+        isMuted = true;
+        document.getElementById('volIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>';
       }
-      return true;
     }
 
-    function loadAdminDashboard() {
-      if (!db || !isAdminCheck()) return;
-      document.getElementById('adminAllowSubmissions').checked = globalSettings.allowSubmissions;
-      document.getElementById('adminAllowGuestHost').checked = globalSettings.allowGuestHost;
-      document.getElementById('adminAnnouncementInput').value = globalSettings.announcement || '';
-
-      db.ref('rooms').once('value', snap => {
-        const rooms = snap.val() || {};
-        const entries = Object.entries(rooms);
-        let totalSongs = 0;
-        const rows = entries.map(([code, r]) => {
-          const qCount = Object.keys(r.queue || {}).length;
-          totalSongs += qCount + (r.current ? 1 : 0);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(code)}</strong></td>
-              <td>${escapeHtml(r.current ? r.current.title : '-')}</td>
-              <td>${qCount}</td>
-              <td style="display:flex;gap:6px;flex-wrap:wrap">
-                <button class="btn btn-sm" onclick="subscribeRoom('${code}');switchMode('host')">เข้าห้อง</button>
-                <button class="btn btn-danger btn-sm" onclick="adminDeleteRoom('${code}')">ลบห้อง</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-        document.getElementById('statRooms').textContent = entries.length;
-        document.getElementById('statSongs').textContent = totalSongs;
-        document.getElementById('adminRoomsTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีห้อง</td></tr>';
-      });
-
-      db.ref('users').once('value', snap => {
-        const users = Object.values(snap.val() || {});
-        document.getElementById('statUsers').textContent = users.length;
-        const rows = users.map(u => `
-          <tr>
-            <td>${escapeHtml(u.email || u.username)}</td>
-            <td>${escapeHtml(u.displayName)}</td>
-            <td><span class="role-pill ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role.toUpperCase()}</span></td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn btn-sm" onclick="adminToggleRole('${u.username}','${u.role}')">
-                ${u.role === 'admin' ? 'ลดเป็น User' : 'ตั้งเป็น Admin'}
-              </button>
-              ${u.username !== currentUser.username ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${u.username}')">ลบ</button>` : ''}
-            </td>
-          </tr>
-        `).join('');
-        document.getElementById('adminUsersTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>';
-      });
+    function toggleFullscreen() {
+      const el = document.getElementById('playerWrapper');
+      if (!document.fullscreenElement) el.requestFullscreen?.();
+      else document.exitFullscreen?.();
     }
 
-    async function saveGlobalSettings() {
-      if (!db || !isAdminCheck()) return;
-      const newSettings = {
-        allowSubmissions: document.getElementById('adminAllowSubmissions').checked,
-        allowGuestHost: document.getElementById('adminAllowGuestHost').checked,
-        announcement: document.getElementById('adminAnnouncementInput').value.trim()
-      };
-      await db.ref('settings').set(newSettings);
-      showToast('บันทึกการตั้งค่าแอดมินแล้ว');
-    }
-
-    async function adminDeleteRoom(code) {
-      if (!isAdminCheck()) return;
-      await db.ref('rooms/' + code).remove();
-      loadAdminDashboard();
-      showToast('ลบห้อง ' + code + ' แล้ว');
-    }
-
-    async function adminToggleRole(username, currentRole) {
-      if (!isAdminCheck()) return;
-      const nextRole = currentRole === 'admin' ? 'user' : 'admin';
-      await db.ref('users/' + username + '/role').set(nextRole);
-      loadAdminDashboard();
-      showToast(`เปลี่ยนสิทธิ์ ${username} เป็น ${nextRole}`);
-    }
-
-    async function adminDeleteUser(username) {
-      if (!isAdminCheck()) return;
-      await db.ref('users/' + username).remove();
-      loadAdminDashboard();
-      showToast('ลบบัญชี ' + username + ' แล้ว');
-    }
-
+    // Modals
     function openFirebaseModal() {
-      document.getElementById('firebaseConfigInput').value = JSON.stringify(getActiveConfig(), null, 2);
-      document.getElementById('firebaseDiagText').textContent = lastConnError ? ('รายละเอียด: ' + lastConnError) : '';
-      document.getElementById('firebaseModal').classList.add('open');
+      const raw = localStorage.getItem('anyware_firebase_config') || '';
+      document.getElementById('firebaseConfigInput').value = raw;
+      const m = document.getElementById('firebaseModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openGuideModal() {
+      const m = document.getElementById('guideModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
     function saveFirebaseConfig() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
       try {
-        const parsed = JSON.parse(document.getElementById('firebaseConfigInput').value);
-        if (!parsed.databaseURL) throw new Error('ไม่มี databaseURL');
-        localStorage.setItem('anyware_firebase_config', JSON.stringify(parsed));
-        location.reload();
+        const parsed = JSON.parse(raw);
+        if (!parsed.databaseURL) {
+          showToast('กรุณาใส่ databaseURL ใน firebaseConfig');
+          return;
+        }
+        localStorage.setItem('anyware_firebase_config', JSON.stringify(parsed, null, 2));
+        closeModal('firebaseModal');
+        showToast('บันทึกค่า Firebase แล้ว กำลังรีโหลด...');
+        setTimeout(() => location.reload(), 800);
       } catch (e) {
         showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
       }
     }
-    function resetFirebaseDefault() {
+
+    function clearFirebaseConfig() {
       localStorage.removeItem('anyware_firebase_config');
-      location.reload();
+      closeModal('firebaseModal');
+      showToast('ล้างค่า Firebase แล้ว กำลังกลับสู่โหมดในเครื่อง...');
+      setTimeout(() => location.reload(), 800);
     }
 
-    applyPermissionsUI();
-    initFirebase();
-    initYouTube();
+    // Boot
+    document.getElementById('guestNameInput').value = localStorage.getItem('anyware_guest_name') || '';
+    document.getElementById('guestUrlInput').addEventListener('input', () => {
+      clearTimeout(window._previewTimer);
+      window._previewTimer = setTimeout(updateGuestPreview, 350);
+    });
+
+    updateShareUI();
+    switchMode(currentMode);
+    initSyncBackend();
   </script>
 </body>
 </html>
 
-index.html
-Displaying index.html.
+anyware_music.html
+Displaying anyware_music.html.
