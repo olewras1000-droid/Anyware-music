@@ -1,3 +1,409 @@
+ Gemini
+New chat
+Library
+Images
+Scheduled
+Customize
+More
+New notebook
+สร้างเว็บคิวเพลง
+สร้าง EA ทุน $60
+EA ทองคำ M5
+BioStar Server Error Fix
+เลี้ยงปลาผีเสื้อบอร์เนียว
+รอรับรูปภาพเพิ่มเติม
+Conversation with Gemini
+
+ของเครื่องอื่นยังขึ้นแบบเดิม
+
+ถ้าเครื่องอื่นยังขึ้น โหมดทดสอบในเครื่อง ทั้งที่เพิ่งวาง JSON ชุดเดียวกันไปแล้ว แปลว่าค่าตั้งค่าไม่ได้ถูกบันทึกค้างไว้ในเบราว์เซอร์ของเครื่องนั้น หรือหน้าเว็บยังโหลดไฟล์ index.html ตัวเก่าจากแคชอยู่
+1
+เช็กว่าเปิดลิงก์เต็มของห้องเดียวกัน
+20 วินาที
+
+ให้เครื่องอื่นเปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) โดยตรง (ไม่เปิดผ่านลิงก์ย่อหรือหน้าต่างที่ค้างจากรอบก่อน) แล้วดูว่า รหัสห้อง ตรงกับ 6PUTNS
+Verification: เห็นหน้า Anyware music และแถบโหมด Guest แสดงรหัสห้องตรงกับฝั่ง Host
+2
+ปิดโหมดไม่ระบุตัวตนและล้างแคชของเว็บ
+30 วินาที
+
+ถ้าเครื่องอื่นเปิดใน Incognito / Private หรือแอปที่บล็อกคุกกี้/Storage ให้ย้ายไปเปิดใน Chrome/Safari ปกติ แล้วรีเฟรชล้างแคช (หรือปิดแท็บแล้วเปิดใหม่)
+Verification: หน้าเว็บโหลดใหม่โดยไม่เด้งกลับมาที่สถานะค้างเดิม
+3
+วาง JSON ในเครื่องอื่นแบบไม่มีอักขระซ่อน
+30 วินาที
+
+กด ตั้งค่าออนไลน์ (Firebase) บนเครื่องอื่น → กด ล้างค่า (ใช้โหมดในเครื่อง) ก่อน 1 ครั้ง → ค่อยวาง JSON ชุดของ ck25-8d89e (เริ่มที่ { จบที่ }) → กด บันทึกและเชื่อมต่อ
+Verification: หน้าต่างปิดลงโดยไม่แจ้ง JSON ผิด และจุดมุมซ้ายบนเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase)
+4
+ทดสอบส่ง 1 เพลงแล้วดูฝั่ง Host
+20 วินาที
+
+ลองส่งลิงก์ YouTube แบบสั้น (เช่น [https://youtu.be/9zEl-FQLI4A](https://youtu.be/9zEl-FQLI4A)) จากเครื่องอื่น แล้วดูตัวเลข คิวเพลงถัดไป บนจอ Host
+Verification: ปุ่มไม่ค้างที่ กำลังส่งเพลง... และคิวบนจอ Host เพิ่มขึ้นทันที
+ทางแก้ถาวร (ไม่ต้องให้เครื่องอื่นกรอกเองทุกครั้ง)
+
+ถ้าไม่อยากลุ้นว่ามือถือเพื่อนจะลืมค่า Firebase ให้เอา firebaseConfig ของ ck25-8d89e ไป ฝังลงในโค้ด index.html บน GitHub แทน แล้วค่อยกด Ctrl + F5 บนทุกเครื่องเพื่อรับไฟล์ใหม่ครับ หากยังติดอยู่ สามารถถ่ายรูปหน้าจอของเครื่องอื่นตอนเปิดเมนู ตั้งค่าออนไลน์ (Firebase) มาดูเพิ่มได้
+
+ตัดโฆษนาให้ด้วยได้ไหม
+
+ตัดโฆษณาออกจากตัวเล่น YouTube IFrame API ในโค้ดเว็บโดยตรงไม่ได้ครับ
+
+เพราะตัวเล่น YouTube ที่ฝังอยู่บนหน้าเว็บ (Anyware music) ถูกโหลดตรงจากเซิร์ฟเวอร์ของ YouTube เอง โค้ด JavaScript ในไฟล์ index.html ไม่ได้รับอนุญาตให้เข้าไปแก้ไข บล็อก หรือข้ามโฆษณาภายใน iframe ของ YouTube ได้ตามนโยบายความปลอดภัยของเบราว์เซอร์ (Cross-Origin) และข้อกำหนดการใช้งานของ YouTube
+วิธีที่ทำได้จริงเพื่อไม่ให้มีโฆษณาคั่นตอนเปิดเพลง
+
+    ล็อกอิน YouTube Premium บนเครื่อง Host — เครื่องที่เปิดหน้า Host (จอหลัก) หากล็อกอินบัญชี Google ที่มี YouTube Premium ค้างไว้ในเบราว์เซอร์เดียวกัน ตัวเล่น YouTube บนเว็บจะไม่มีโฆษณาคั่นให้โดยอัตโนมัติ
+
+    ใช้เบราว์เซอร์หรือส่วนเสริม (Extension) บล็อกโฆษณาบนเครื่อง Host — เช่น ส่วนเสริมบล็อกโฆษณาบน Chrome/Edge/Firefox หรือเปิดหน้า Host ผ่านเบราว์เซอร์ที่มีตัวกรองโฆษณาในตัว (เช่น Brave) (หมายเหตุ: ปัจจุบัน YouTube อาจตรวจจับตัวบล็อกโฆษณาและขึ้นหน้าต่างเตือนให้ปิดเป็นระยะ)
+
+ข้อควรระวัง: หากใช้ส่วนเสริมบล็อกโฆษณาหรือตัวกรองในเบราว์เซอร์ ควรตั้งค่ายกเว้น (Whitelist) ไม่ให้บล็อกโดเมนของ Firebase (*.firebaseio.com, *.firebasedatabase.app) เพื่อไม่ให้ระบบส่งเพลงข้ามเครื่องหยุดทำงานครับ
+
+อยากให้ช่วยดูเรื่องไหนต่อดีครับ เช่น วิธีฝังค่า firebaseConfig ของโปรเจกต์ ck25-8d89e ลงในไฟล์ index.html เลย เพื่อที่เครื่องเพื่อนจะได้ไม่ต้องกรอกตั้งค่าเอง?
+
+เคครื่องหลักนะแต่ยังขึ้นฃ
+
+แม้เครื่องหลักจะล็อกอิน YouTube Premium ไว้แล้ว แต่ในหน้าเว็บ Anyware music ที่ใช้ตัวเล่น YouTube IFrame API (ฝังบนเว็บ GitHub Pages) อาจยังขึ้นโฆษณาได้จากสาเหตุหลักคือ เบราว์เซอร์บล็อกคุกกี้ข้ามโดเมน (Third-party cookies) ทำให้ตัวเล่น YouTube ที่ฝังอยู่ไม่รู้ว่าคุณล็อกอิน Premium ไว้ หรือ คนละโปรไฟล์เบราว์เซอร์ กับแท็บ YouTube หลัก
+
+ลองทำตาม 3 ขั้นตอนนี้เพื่อแก้ให้ตัวเล่นบนหน้า Host มองเห็นสิทธิ์ Premium ของคุณครับ:
+1
+อนุญาตคุกกี้ข้ามโดเมน (Third-party cookies) ในหน้าเว็บ
+30 วินาที
+
+ที่แถบด้านบนของเบราว์เซอร์ (ข้างลิงก์ olewras1000-droid.github.io) คลิกไอคอนรูปตั้งค่า/แม่กุญแจ หรือรูปดวงตา (ถ้าใช้ Edge/Brave/Chrome) → เปิด Third-party cookies หรือปิด Tracking prevention / Shields เฉพาะหน้าเว็บนี้ จากนั้นกดรีเฟรชหน้าเว็บ
+Verification: ไอคอนดวงตาหรือโล่ไม่ขึ้นขีดฆ่า/บล็อกคุกกี้ และลองเล่นเพลงใหม่แล้วไม่มีโฆษณาคั่น
+2
+ตรวจสอบว่าเปิดหน้า Host ในโปรไฟล์เบราว์เซอร์เดียวกัน
+30 วินาที
+
+ตรวจสอบว่าหน้าเว็บ Anyware music เปิดอยู่ในหน้าต่าง/โปรไฟล์ Chrome หรือ Edge เดียวกับแท็บที่มีโลโก้ YouTube Premium (ไม่ได้เปิดในโหมด Incognito / Private หรือโปรไฟล์อื่น)
+Verification: คลิกไอคอนโปรไฟล์มุมขวาบนของเบราว์เซอร์แล้วตรงกับบัญชีที่มี YouTube Premium
+3
+เช็กว่าตัวเล่นรู้จักบัญชีคุณแล้ว
+20 วินาที
+
+กดรีเฟรชหน้าเว็บ Anyware music 1 ครั้ง แล้วลองกดปุ่ม "ดูในภายหลัง" (ไอคอนนาฬิกา) หรือคลิกดูชื่อบัญชีในมุมวิดีโอ หากเด้งให้ Sign in แปลว่าตัวเล่นยังไม่เห็นคุกกี้ล็อกอิน ให้กลับไปเช็กข้อ 1 อีกครั้ง
+Verification: เมื่อเล่นเพลงถัดไป (ที่ปกติมีโฆษณา) วิดีโอเริ่มเล่นเพลงทันทีโดยไม่มีโฆษณาคั่น
+
+หมายเหตุ: หากคุณหมายถึง หน้าต่างป๊อปอัป/วิดีโอแนะนำตอนกดหยุดชั่วคราว (Pause) หรือ ปุ่ม/โลโก้ YouTube ที่บังอยู่ อันนั้นเป็นอินเทอร์เฟซปกติของตัวเล่น YouTube แบบฝัง ไม่ใช่โฆษณาครับ แต่ถ้าเป็น โฆษณาคั่นก่อนเริ่มเพลงจริง ๆ การอนุญาต Third-party cookies จะช่วยแก้ได้เกือบทั้งหมดครับ
+
+ในภาพนี้คุณกำลังใช้เบราว์เซอร์ Firefox และเปิด "การป้องกันการติดตามแบบพิเศษเปิดอยู่" (Enhanced Tracking Protection) ค้างไว้ ซึ่งเป็นตัวบล็อกคุกกี้ข้ามโดเมน (Third-party cookies) ทำให้ตัวเล่น YouTube บนหน้าเว็บ Anyware music มองไม่เห็นว่าคุณล็อกอิน YouTube Premium ไว้ และยังอาจรบกวนการเชื่อมต่อฐานข้อมูลได้ด้วยครับ
+   
+ภาพ.png
+
+ให้ปิดการป้องกันเฉพาะหน้าเว็บนี้ตามขั้นตอนด้านล่างได้เลย:
+1
+ปิดสวิตช์การป้องกันการติดตาม
+5 วินาที
+
+คลิกปิดสวิตช์สีม่วงที่บรรทัด "การป้องกันการติดตามแบบพิเศษเปิดอยู่" ให้กลายเป็นสีเทา (หน้านี้จะปิดเฉพาะเว็บ olewras1000-droid.github.io เท่านั้น ไม่มีผลกับเว็บอื่น)
+Verification: สวิตช์เปลี่ยนเป็นสีเทาและหน้าเว็บ Anyware music จะรีเฟรชตัวเอง 1 ครั้ง
+2
+ทดสอบเล่นเพลงและตรวจบัญชี
+20 วินาที
+
+หลังหน้ารีเฟรชเสร็จแล้ว ลองกดเปิดเพลงใหม่ในหน้า Host (จอหลัก) เพื่อดูว่ายังขึ้นโฆษณาคั่นอยู่หรือไม่
+Verification: หากตัวเล่น YouTube มองเห็นบัญชี Premium แล้ว เพลงจะเริ่มเล่นทันทีโดยไม่มีโฆษณาคั่น (และไอคอนรูปโล่ข้างลิงก์ด้านบนจะมีขีดทับบอกว่าปิดการป้องกันเฉพาะเว็บนี้แล้ว)
+
+อยากได้หน้าเว็บของ admin ด้วย ปุ่มสมัคร และแอดมิน สายมาห็นทุกอย่างแก้ไข้ได้ทุกอย่างแต่ในคนทั่วไปทำได้บ้างอย่าง
+
+Your HTML file is ready
+HTML icon
+index
+ HTML 
+
+อัปเดตไฟล์ index.html เวอร์ชันใหม่ให้ครบทั้ง ปุ่มสมัครสมาชิก / เข้าสู่ระบบ, หน้า Admin (ผู้ดูแล), และการ ฝังค่า Firebase ck25-8d89e ลงในโค้ดเรียบร้อยแล้ว เพื่อให้เครื่องอื่นเปิดลิงก์แล้วออนไลน์ได้ทันทีโดยไม่ต้องกรอก JSON เอง
+สิ่งที่เพิ่มเข้ามา
+
+    ปุ่มสมัครสมาชิก & เข้าสู่ระบบ (มุมขวาบน): ใช้ชื่อผู้ใช้และรหัสผ่าน (เข้ารหัสด้วย SHA-256) บันทึกลง Firebase Realtime Database โดยตรง คนที่สมัครเป็นคนแรกของระบบจะได้สิทธิ์ ADMIN อัตโนมัติ ส่วนคนถัดไปจะได้สิทธิ์ USER
+
+    หน้า Admin (ผู้ดูแล) (เห็นเฉพาะบัญชีที่มีสิทธิ์ ADMIN):
+
+        ดูภาพรวมจำนวนห้องทั้งหมด, จำนวนเพลงในคิวรวมทุกห้อง, และสมาชิกทั้งหมด
+
+        เปิด/ปิดรับเพลงจากคนทั่วไป (Guest) และ อนุญาต/ปิดไม่ให้คนทั่วไปเข้าหน้า Host (จอหลัก)
+
+        ส่ง ข้อความประกาศ แสดงบนแถบด้านบนของทุกเครื่อง
+
+        จัดการทุกห้องและคิวเพลง: กดเข้าห้อง, ลบเพลงรายตัว, ล้างคิว, หรือลบทั้งห้อง
+
+        จัดการสมาชิก: เลื่อนขั้นเป็น Admin / ลดเป็น User / ลบบัญชีผู้ใช้
+
+    สิทธิ์ของคนทั่วไป (User / Guest): ส่งเพลงเข้าคิวและดูรายการคิวได้ แต่จะไม่เห็นแท็บ Admin, ปุ่มลบเพลง, หรือปุ่มล้างคิว (และหากแอดมินปิดสวิตช์อนุญาตหน้า Host คนทั่วไปจะใช้ได้เฉพาะหน้า Guest)
+
+วิธีนำไปใช้บน GitHub Pages
+
+    ดาวน์โหลดไฟล์ index.html ด้านบน
+
+    เข้า Repository [https://github.com/olewras1000-droid/Anyware-music](https://github.com/olewras1000-droid/Anyware-music) แล้วอัปโหลด index.html ทับไฟล์เดิม (หรือกดแก้ไขไฟล์ index.html แล้ววางโค้ดใหม่) และกด Commit changes
+
+    รอ Actions ขึ้นสีเขียวประมาณ 1 นาที แล้วเปิดเว็บ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) (กด Ctrl + F5 เพื่อล้างแคช)
+
+    กดปุ่ม สมัครสมาชิก เป็นคนแรกเพื่อสร้างบัญชี Admin ของคุณได้เลยครับ
+
+ถ้าต้องการปรับรายละเอียดหน้า Admin หรือเพิ่มสิทธิ์เฉพาะอย่างเพิ่มเติม (เช่น ล็อกรหัสห้อง หรือระบบแบนชื่อผู้ใช้) แจ้งได้เลยครับ
+
+ทำไมเข้าไม่ได้
+
+สาเหตุที่เข้าไม่ได้หลังอัปเดตโค้ดใหม่ มักเกิดจาก แคชหน้าเก่าของ GitHub Pages ค้าง, ยังไม่ได้ทับไฟล์ index.html บน repo ให้เสร็จ, เบราว์เซอร์บล็อกสคริปต์/คุกกี้, หรือ ติดเงื่อนไขตอนสมัคร/เข้าสู่ระบบ ครับ
+1
+เช็กหน้าเว็บและล้างแคช
+30 วินาที
+
+เปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แล้วกด Ctrl + F5 (หรือ Cmd + Shift + R บน Mac) เพื่อบังคับโหลด index.html ตัวใหม่แทนไฟล์เก่า
+Verification: เห็นปุ่ม สมัครสมาชิก และ เข้าสู่ระบบ ที่มุมขวาบน (ถ้ายังขึ้น 404 ให้กลับไปดูแท็บ Actions ของ repo ว่า build เขียวหรือยัง)
+2
+เช็กการป้องกันการติดตามของเบราว์เซอร์
+30 วินาที
+
+หากใช้ Firefox หรือตัวบล็อกสคริปต์ ให้ตรวจว่าไม่ได้บล็อก gstatic.com หรือ firebasedatabase.app แล้วลองปิดการป้องกันเฉพาะหน้าเว็บนี้ก่อนรีเฟรช
+Verification: จุดสถานะมุมซ้ายบนขึ้น ออนไลน์ (Firebase) ไม่ค้างที่ กำลังเชื่อมต่อ...
+3
+ตรวจเงื่อนไขสมัครสมาชิก / เข้าสู่ระบบ
+30 วินาที
+
+ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร (ระบบตัดอักขระพิเศษออกอัตโนมัติ) และรหัสผ่านอย่างน้อย 4 ตัวอักษร หากเพิ่งสมัครครั้งแรกให้ใช้โหมด สมัครสมาชิก ก่อน ไม่ใช่ เข้าสู่ระบบ
+Verification: ปิดหน้าต่าง modal ได้และแสดงชื่อผู้ใช้พร้อมป้าย ADMIN หรือ USER มุมขวาบน
+4
+ดู Error จริงใน Console
+30 วินาที
+
+กด F12 → แท็บ Console แล้วลองกดเข้าสู่ระบบหรือสลับโหมด 1 ครั้ง เพื่อดูข้อความแดง
+Verification: เห็นรหัสสาเหตุชัด เช่น PERMISSION_DENIED, 404, หรือ syntax error ของไฟล์
+
+หากยังบอกอาการไม่ชัด ให้แนบรูป หน้าจอที่ค้าง/ขึ้น 404 หรือ ข้อความแดงใน Console (F12) มาดูต่อได้เลยครับ
+
+อาการ Hmmmm... can't reach this page พร้อม ERR_ADDRESS_UNREACHABLE บน [https://github.com/](https://github.com/)
+ แปลว่า Edge หาที่อยู่ DNS หรือเส้นทางเครือข่ายไปหา GitHub ไม่เจอ (ไม่ใช่ปัญหาที่โค้ด index.html หรือตัวแอป Anyware music ครับ) มักเกิดจาก DNS ค้าง, VPN/Proxy, หรือเครือข่าย/ผู้ให้บริการอินเทอร์เน็ตบล็อกโดเมนชั่วคราว   
+ภาพ.png
+1
+ทดสอบสลับเครือข่ายหรือปิด VPN/Proxy
+30 วินาที
+
+ถ้าเปิด VPN, Proxy หรือ DNS ส่วนตัวอยู่ ให้ปิดชั่วคราว หรือลองสลับไปใช้ฮอตสปอตมือถือบนเครื่องนี้ แล้วกด Refresh ที่หน้า github.com
+Verification: หน้า GitHub โหลดขึ้นหน้าล็อกอินหรือหน้าโปรไฟล์ได้ตามปกติ
+2
+ล้าง DNS Cache ของ Windows
+30 วินาที
+
+เปิด Command Prompt (พิมพ์ cmd ใน Start) แล้วรันคำสั่ง ipconfig /flushdns จากนั้นปิดเปิด Edge ใหม่แล้วลองเข้า [https://github.com/](https://github.com/) อีกครั้ง
+Verification: คำสั่งขึ้น Successfully flushed the DNS Resolver Cache และหน้าเว็บไม่ขึ้น ERR_ADDRESS_UNREACHABLE
+3
+เปลี่ยน DNS เป็น 1.1.1.1 หรือ 8.8.8.8
+30 วินาที
+
+ไปที่ Settings > Network & internet > Ethernet/Wi-Fi > DNS server assignment > Edit เลือก Manual แล้วใส่ Preferred DNS เป็น 1.1.1.1 (หรือ 8.8.8.8) จากนั้นรีเฟรชหน้าเว็บ
+Verification: เปิด [https://github.com/](https://github.com/) และ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) ได้พร้อมกัน
+4
+เช็กว่าเว็บอื่นเข้าได้ไหม
+20 วินาที
+
+ลองเปิดเว็บทั่วไปหรือ [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) ในแท็บใหม่ ถ้าเว็บอื่นเข้าได้แต่ github.com เท่านั้นที่เข้าไม่ได้ ให้ลองเปิดผ่านมือถือ (4G/5G) เพื่ออัปโหลดไฟล์ index.html ขึ้น repo ชั่วคราวก่อน
+Verification: ยืนยันได้ว่าต้นตออยู่ที่การเชื่อมต่อของเครื่อง/เครือข่ายปัจจุบัน ไม่ใช่ลิงก์ repo เสีย
+
+เว็บอื่นเข้าได้หมด แต่เฉพาะ github.com ยังขึ้น ERR_ADDRESS_UNREACHABLE
+
+อาการที่เว็บอื่นเข้าได้ปกติ แต่เฉพาะ github.com ขึ้น ERR_ADDRESS_UNREACHABLE
+ มักเกิดจาก ไฟล์ hosts ในเครื่องมีค่าค้าง, เส้นทางเครือข่าย/IPv6 ของ ISP มีปัญหาเฉพาะปลายทาง GitHub, หรือ แคชการเชื่อมต่อของ Edge ค้างอยู่   
+ภาพ.png
+
+ลองไล่เช็กตามลำดับนี้ได้เลยครับ:
+
+    ทดสอบเปิดด้วย IPv4 หรือเช็กด้วยคำสั่ง nslookup
+
+        กดปุ่ม Windows พิมพ์ cmd แล้วเปิด Command Prompt
+
+        พิมพ์คำสั่ง nslookup github.com แล้วกด Enter
+
+        การตรวจสอบ: ถ้าเห็น IP Address ตอบกลับมา (เช่น 20.205.243.166) แปลว่า DNS ทำงานปกติ แต่ถ้าได้ 127.0.0.1 หรือ 0.0.0.0 ให้ไปดูข้อ 2
+
+    ตรวจสอบไฟล์ hosts ของ Windows
+
+        ใน Command Prompt (แนะนำให้คลิกขวาแล้วเลือก Run as administrator) พิมพ์คำสั่ง:
+        DOS
+
+        notepad C:\Windows\System32\drivers\etc\hosts
+
+        เลื่อนดูบรรทัดล่างสุดว่ามีคำว่า github.com หรือไม่ ถ้ามีให้ลบบรรทัดนั้นออกแล้วกด Save
+
+        การตรวจสอบ: บันทึกไฟล์ได้โดยไม่มีบรรทัดที่มีคำว่า github.com เหลืออยู่ จากนั้นลองเปิด [https://github.com/](https://github.com/) ใหม่
+
+    ลองปิด IPv6 ชั่วคราวใน Windows
+
+        บางครั้งผู้ให้บริการอินเทอร์เน็ตในไทยมีปัญหา routing เฉพาะเส้นทาง IPv6 ไปหา GitHub
+
+        กดปุ่ม Win + R พิมพ์ ncpa.cpl แล้วกด Enter → คลิกขวาที่ตัวเชื่อมต่อที่ใช้อยู่ (Wi-Fi หรือ Ethernet) → เลือก Properties → เอาเครื่องหมายถูกหน้า Internet Protocol Version 6 (TCP/IPv6) ออก → กด OK
+
+        การตรวจสอบ: รีเฟรชหน้า [https://github.com/](https://github.com/) ใน Edge ดูว่าโหลดหน้าเว็บขึ้นมาได้หรือไม่
+
+    ล้าง Socket และรีเซ็ตการเชื่อมต่อของ Edge
+
+        เปิดแท็บใหม่ใน Edge แล้วพิมพ์ edge://net-internals/#dns → กดปุ่ม Clear host cache
+
+        จากนั้นไปที่ edge://net-internals/#sockets → กดปุ่ม Flush socket pools
+
+        การตรวจสอบ: ปิดและเปิด Edge ใหม่ แล้วลองเข้า [https://github.com/](https://github.com/) อีกครั้ง
+
+หากทำครบแล้วยังเข้าไม่ได้ ลองสลับไปใช้ ฮอตสปอตมือถือ บนเครื่องนี้ชั่วคราวเพื่ออัปโหลดไฟล์ index.html ขึ้น repo ก่อนได้เลยครับ เพราะเป็นการยืนยันไปในตัวด้วยว่าต้นตออยู่ที่เราเตอร์/ISP ของเน็ตบ้านปัจจุบัน
+
+รัน nslookup github.com แล้วได้ IP แปลกๆ หรือ 127.0.0.1 ต้องแก้ยังไงต่อ
+
+การที่ nslookup github.com คืนค่า 127.0.0.1, 0.0.0.0 หรือ IP ที่ไม่ใช่ของ GitHub แปลว่ามีบางอย่างในเครื่องกำลัง ดักหรือเปลี่ยนเส้นทางชื่อโดเมน (DNS hijacking / local override) ก่อนที่คำขอจะออกอินเทอร์เน็ต สาเหตุที่พบบ่อยที่สุดคือบรรทัดในไฟล์ hosts, โปรแกรมบล็อกโฆษณา/ไฟร์วอลล์ในเครื่อง, หรือการตั้งค่า Proxy/DNS ในเบราว์เซอร์
+1
+ตรวจและลบบรรทัด github.com ในไฟล์ hosts
+1 นาที
+
+เปิด Command Prompt แบบ Run as administrator แล้วพิมพ์ notepad C:\Windows\System32\drivers\etc\hosts เลื่อนดูว่ามีบรรทัดที่ชี้ github.com หรือ api.github.com ไปที่ 127.0.0.1 หรือ IP แปลก ๆ ให้ลบบรรทัดนั้นออกแล้วกด Ctrl + S
+Verification: เปิดไฟล์ hosts ซ้ำแล้วไม่เห็นชื่อ github.com หลงเหลืออยู่
+2
+ล้าง DNS Cache และทดสอบซ้ำ
+30 วินาที
+
+ใน Command Prompt เดิม รัน ipconfig /flushdns ตามด้วย nslookup github.com
+Verification: ค่า IP ที่ตอบกลับมาไม่ใช่ 127.0.0.1 หรือ 0.0.0.0 อีกต่อไป
+3
+ปิดตัวบล็อกระดับเครื่องและเช็ก Proxy
+1 นาที
+
+ปิดชั่วคราวโปรแกรมจำพวก Pi-hole/AdGuard Home/NextDNS/VPN/Proxy ในเครื่อง แล้วไปที่ Settings > Network & internet > Proxy ตรวจว่า Use a proxy server ปิดอยู่
+Verification: ทดสอบเปิด [https://github.com/](https://github.com/) ใน Edge ได้โดยไม่เด้ง ERR_ADDRESS_UNREACHABLE
+4
+สแกนหาซอฟต์แวร์ดักเครือข่ายหากยังกลับมาเป็นอีก
+1 นาที
+
+หากลบใน hosts แล้วแต่กลับมาขึ้น 127.0.0.1 อีก ให้ตรวจแอปที่เพิ่งลงหรือรัน Windows Security > Virus & threat protection > Quick scan (หรือ Full scan)
+Verification: หลังรีสตาร์ตเครื่อง รัน nslookup github.com แล้วได้ IP ปกติต่อเนื่อง
+
+ถ้าอยากให้ช่วยดูตรงจุดไหนเพิ่ม สามารถถ่ายรูปผล nslookup github.com หรือบรรทัดสุดท้ายของไฟล์ hosts แนบมาได้เลยครับ
+
+จากภาพจะเห็นว่าคุณเปิดหน้า การตั้งค่า (Settings) ของ Firefox รุ่น 162.0.1 (64 บิต) ซึ่งอัปเดตเป็นรุ่นล่าสุดแล้ว และกำลังพิมพ์ตัว อ ค้างไว้ในช่องค้นหา (ทำให้ตัวอักษร "อ" ทั้งหน้าถูกไฮไลต์สีเหลือง)
+   
+ภาพ.png
+
+หากคุณต้องการเข้าไปแก้ปัญหาที่ค้างอยู่ก่อนหน้านี้ (เช่น การเข้า github.com หรือการตั้งค่าคุกกี้/การป้องกันสำหรับ Anyware music) สามารถทำตามขั้นตอนนี้ได้จากหน้าตั้งค่าของ Firefox ได้เลยครับ:
+1
+ล้างคำค้นหาในช่องค้นหา
+5 วินาที
+
+คลิกเครื่องหมาย x ด้านขวาของช่องค้นหาด้านบน (ที่มีตัว อ อยู่) เพื่อกลับไปดูเมนูตั้งค่าทั้งหมดตามปกติ
+Verification: แถบไฮไลต์สีเหลืองหายไปและหน้าจอแสดงรายการตั้งค่าปกติ
+2
+เลือกเมนูตั้งค่าให้ตรงกับปัญหาที่กำลังแก้
+30 วินาที
+
+ถ้าต้องการแก้เรื่อง DNS / เข้า github.com ไม่ได้ใน Firefox ให้พิมพ์ DNS หรือ พร็อกซี ในช่องค้นหาด้านบน แล้วตั้งค่า DNS over HTTPS เป็น เปิด (ใช้ Cloudflare/NextDNS) หรือตรวจสอบว่าไม่ได้ตั้งค่า Proxy ค้างไว้
+Verification: ลองเปิด [https://github.com/](https://github.com/) ในแท็บใหม่ของ Firefox แล้วหน้าเว็บโหลดขึ้นได้ปกติ
+3
+เช็กการตั้งค่าความเป็นส่วนตัว (หากจะแก้เรื่องโฆษณาหรือ Firebase)
+30 วินาที
+
+คลิกเมนู ความเป็นส่วนตัวและความปลอดภัย ทางซ้ายมือ แล้วตรวจสอบในหัวข้อ การป้องกันการติดตามแบบพิเศษ เพื่อดูข้อยกเว้นของเว็บ olewras1000-droid.github.io
+Verification: มีชื่อเว็บ olewras1000-droid.github.io อยู่ในรายการยกเว้น หรือเปิดเว็บแล้วไม่ขึ้นโฆษณาคั่น/เชื่อมต่อ Firebase ได้
+
+chumpon@anyware.co.th
+
+0899778864_Zxcv อันนี้ของแอดมิน
+
+ในไฟล์ index.html ปัจจุบัน ระบบสมัครสมาชิก/เข้าสู่ระบบถูกเขียนให้ ตัดอักขระพิเศษอย่าง @ และ . ออกจากช่อง Username (replace(/[^a-z0-9_]/g, '')) ดังนั้นถ้าคุณกรอก chumpon@anyware.co.th ลงไป ระบบจะแปลงเหลือแค่ chumponanywarecoth และจะเข้าสู่ระบบไม่ตรงกับอีเมลที่คุณต้องการครับ
+1
+ใช้ชื่อผู้ใช้แบบไม่มี @ และจุด (สำหรับโค้ดปัจจุบัน)
+20 วินาที
+
+หากยังไม่ได้แก้โค้ด ให้กดปุ่ม สมัครสมาชิก เป็นคนแรก แล้วกรอกช่อง Username เป็น chumpon (หรือ chumpon_admin) ช่องชื่อที่แสดงเป็น chumpon และรหัสผ่านเป็น 0899778864_Zxcv
+Verification: หลังกดสมัคร จะมีป้ายชื่อพร้อมสิทธิ์ ADMIN สีม่วงขึ้นที่มุมขวาบน และแท็บ Admin (ผู้ดูแล) จะแสดงขึ้นมา
+2
+ตรวจสอบใน Firebase ว่าบัญชีถูกสร้างเป็น Admin แล้ว
+30 วินาที
+
+เปิดหน้า Firebase Console โปรเจกต์ ck25-8d89e → Realtime Database → ดูที่โฟลเดอร์ users
+Verification: เห็นชื่อบัญชีของคุณและมีค่า role: "admin" อยู่ด้านใน
+
+ขอไฟล์
+
+อัปเดตไฟล์ index.html ให้รองรับการล็อกอินด้วยอีเมล chumpon@anyware.co.th และสร้างบัญชี Admin เริ่มต้นไว้ให้แล้วครับ
+HTML icon
+index
+ HTML 
+สิ่งที่แก้ไขเพิ่มในไฟล์นี้
+
+    รองรับการล็อกอินด้วยอีเมลเต็มรูปแบบ (ไม่ตัด @ และ . ทิ้งจนเพี้ยน)
+
+    ฝังบัญชี Admin เริ่มต้นอัตโนมัติ เมื่อเว็บเชื่อมต่อ Firebase สำเร็จ จะสร้างบัญชี chumpon@anyware.co.th (รหัสผ่าน 0899778864_Zxcv, สิทธิ์ ADMIN) ให้ทันทีโดยไม่ต้องกดสมัครเอง
+
+    หากมีคนอื่นสมัครสมาชิกเข้ามาทีหลัง จะได้สิทธิ์ USER ตามปกติ
+
+    ฝังค่า Firebase โปรเจกต์ ck25-8d89e ไว้ครบแล้วเพื่อให้ทุกเครื่องออนไลน์ได้ทันที
+
+วิธีนำไปใช้
+
+    ดาวน์โหลดไฟล์ index.html ด้านบน
+
+    อัปโหลดทับไฟล์เดิมใน GitHub Repository olewras1000-droid/Anyware-music แล้วกด Commit changes
+
+    รอ GitHub Pages อัปเดตสักครู่ แล้วเปิดเว็บกด Ctrl + F5 เพื่อล้างแคช
+
+    กดปุ่ม เข้าสู่ระบบ แล้วกรอก chumpon@anyware.co.th กับรหัสผ่านของคุณได้เลยครับ
+
+ล่าสุดใช้งานไม่ได้
+
+อาการที่ไฟล์ index.html ล่าสุดใช้งานไม่ได้ มักเกิดจาก สคริปต์ฝั่งเบราว์เซอร์หยุดทำงานจากจุดใดจุดหนึ่ง (เช่น Firebase SDK / YouTube IFrame API ยังไม่พร้อม, แคชหน้าเก่าค้าง, หรือการเข้าถึง github.com / repo ยังมีปัญหา) ทำให้ปุ่มสมัครสมาชิก/เข้าสู่ระบบหรือคิวเพลงไม่ตอบสนอง
+1
+บังคับโหลดหน้าใหม่และดูจุดสถานะ
+20 วินาที
+
+เปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แล้วกด Ctrl + F5 (หรือ Cmd + Shift + R) จากนั้นดูมุมซ้ายบนว่าขึ้น ออนไลน์ (Firebase) หรือ โหมดทดสอบในเครื่อง
+Verification: หน้าเว็บไม่ค้างที่หน้าขาว และจุดสถานะอัปเดตชัดเจน
+2
+ตรวจข้อความแดงใน Console
+30 วินาที
+
+กด F12 → เลือกแท็บ Console → ลองกด เข้าสู่ระบบ หรือ สมัครสมาชิก 1 ครั้ง แล้วดูว่ามีบรรทัดสีแดงเด้งขึ้นมาไหม (เช่น PERMISSION_DENIED, FirebaseError, หรือ ReferenceError)
+Verification: เห็นสาเหตุที่แท้จริงว่าพังที่จุดโหลดไฟล์, สิทธิ์ฐานข้อมูล, หรือโค้ด JavaScript
+3
+เช็กว่าเปิดไฟล์ถูกตัวและอัปเดตครบแล้ว
+30 วินาที
+
+ถ้าเปิดดูซอร์สโค้ดของหน้าเว็บ (Ctrl + U) ให้ตรวจว่ามีคำว่า chumpon@anyware.co.th และ ensureSeedAdmin อยู่จริง ถ้ายังไม่มีแปลว่า GitHub Pages ยังเสิร์ฟไฟล์เก่าอยู่
+Verification: ยืนยันว่าไฟล์ที่ออนไลน์ตรงกับเวอร์ชันล่าสุด ไม่ใช่แคชค้าง
+4
+ทดสอบแยกส่วน (เว็บ vs ฐานข้อมูล)
+1 นาที
+
+ลองเปิดหน้าเว็บในโหมดปกติโดยยังไม่ล็อกอิน แล้วดูว่าสลับแท็บ Host / Guest ได้ไหม และเช็กใน Firebase Realtime Database (ck25-8d89e) ว่ากฎอ่าน/เขียนยังเปิดอยู่หรือไม่
+Verification: แยกได้ชัดว่าเป็นที่ตัวไฟล์ index.html เอง หรือที่การเชื่อมต่อ Firebase/เครือข่าย
+
+ถ้าสะดวก สามารถถ่ายรูป หน้าจอตอนที่กดแล้วไม่ทำงาน หรือ ข้อความแดงใน Console (F12) แนบมาให้ดูเพิ่มได้เลยครับ
+
+จากภาพ Firefox ยังขึ้น ไม่พบเซิร์ฟเวอร์ สำหรับ github.com และสังเกตที่มุมขวาบนมีไอคอน VPN ที่ดูเหมือนปิด/ถูกกากบาทอยู่ (x VPN) รวมถึงมีโฟลเดอร์บุ๊กมาร์ก Anyware อยู่บนแถบด้านบน
+ อาการนี้จึงน่าจะเกิดจากส่วนขยาย VPN/DNS ของเบราว์เซอร์หรือเส้นทางเครือข่ายฝั่งเครื่องกำลังบล็อกเฉพาะ github.com   
+ภาพ.png
+1
+จัดการส่วนขยาย VPN และลองเปิดใหม่
+30 วินาที
+
+คลิกที่ไอคอน VPN ที่มุมขวาบนของ Firefox เพื่อเปิดใช้งานชั่วคราว หรือคลิกขวาที่ไอคอนแล้วเลือก Disable / Remove หากมันค้างอยู่ จากนั้นกดปุ่ม ลองอีกครั้ง ที่หน้า github.com
+Verification: หน้าเว็บ github.com โหลดขึ้นหน้าล็อกอินหรือหน้า Repo ได้โดยไม่ขึ้น "ไม่พบเซิร์ฟเวอร์"
+2
+เปิด DNS over HTTPS ใน Firefox
+1 นาที
+
+คลิกเมนู ☰ ที่มุมขวาบน → การตั้งค่า → พิมพ์ DNS ในช่องค้นหา → เลือก การป้องกันสูงสุด หรือ การป้องกันที่เพิ่มขึ้น (เลือกผู้ให้บริการ Cloudflare หรือ NextDNS) แล้วเปิดแท็บใหม่เข้า [https://github.com/](https://github.com/)
+Verification: ชื่อโดเมน github.com แปลง IP ได้และแสดงหน้าเว็บปกติ
+3
+อัปโหลด index.html ผ่านอีกเบราว์เซอร์หรือฮอตสปอต
+1 นาที
+
+หาก Firefox ยังค้าง ให้ลองเปิด [https://github.com/olewras1000-droid/Anyware-music](https://github.com/olewras1000-droid/Anyware-music) ในอีกเบราว์เซอร์ หรือสลับไปใช้ฮอตสปอตมือถือชั่วคราว แล้วอัปโหลดไฟล์ index.html ทับไฟล์เดิม
+Verification: หน้า Repository แสดง Commit ล่าสุดของ index.html และ GitHub Pages อัปเดตสำเร็จ
+
+ขอโค้ดใหม่
+
+นี่คือโค้ด index.html ฉบับปรับปรุงใหม่สำหรับ Anyware music ที่แก้ไขให้ทำงานเสถียรขึ้นทั้งบน GitHub Pages และเวลาเปิดทดสอบในเครื่อง (เพิ่มตัวดักจับ error กรณี Firebase/YouTube โหลดช้า และรองรับการเข้ารหัสรหัสผ่านแบบมี fallback หากเปิดผ่าน http:// หรือไฟล์ในเครื่อง) พร้อมฝังบัญชี Admin เริ่มต้น chumpon@anyware.co.th (รหัสผ่าน 0899778864_Zxcv) และค่า Firebase โปรเจกต์ ck25-8d89e ไว้ครบในไฟล์เดียวครับ
+   
+index.html
+
+คัดลอกโค้ดทั้งหมดด้านล่างไปวางทับในไฟล์ index.html ได้เลย:
+HTML
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -289,3 +695,1877 @@
             <div style="font-size:12px;color:var(--primary)">พร้อมส่งเข้าคิว</div>
           </div>
         </div>
+
+        <button class="btn btn-primary" id="btnGuestSubmit" style="width:100%;padding:12px;font-size:15px" onclick="submitSong('guest')">ส่งเพลงเข้าคิว</button>
+
+        <div style="margin-top:20px">
+          <div class="queue-header">
+            <div style="font-weight:700">คิวเพลงปัจจุบัน <span class="count-badge" id="guestQueueCount">0</span></div>
+          </div>
+          <div class="queue-list" id="guestQueueList">
+            <div class="empty">ยังไม่มีเพลงในคิว</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="viewAdmin" class="hidden">
+      <div class="admin-grid">
+        <div class="stat-card">
+          <div class="stat-label">ห้องทั้งหมดในระบบ</div>
+          <div class="stat-value" id="statRooms">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">เพลงในคิวรวมทุกห้อง</div>
+          <div class="stat-value" id="statSongs">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">สมาชิกที่ลงทะเบียน</div>
+          <div class="stat-value" id="statUsers">0</div>
+        </div>
+      </div>
+
+      <div class="card admin-section">
+        <h3>⚙️ ตั้งค่าระบบและประกาศ (เฉพาะแอดมิน)</h3>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:600">เปิดรับเพลงจากคนทั่วไป (Guest)</div>
+            <div style="font-size:12px;color:var(--muted)">หากปิด คนทั่วไปจะส่งเพลงไม่ได้ แต่แอดมินยังเพิ่มได้</div>
+          </div>
+          <input type="checkbox" id="adminAllowSubmissions" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
+        </div>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:600">อนุญาตให้คนทั่วไปเข้าหน้า Host (จอหลัก)</div>
+            <div style="font-size:12px;color:var(--muted)">หากปิด คนทั่วไปจะเห็นและใช้ได้เฉพาะหน้า Guest ส่งเพลง</div>
+          </div>
+          <input type="checkbox" id="adminAllowGuestHost" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>ข้อความประกาศถึงทุกเครื่อง</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="adminAnnouncementInput" placeholder="เช่น คืนนี้ปิดรับเพลงตอนเที่ยงคืนครับ" style="flex:1" />
+            <button class="btn btn-admin" onclick="saveGlobalSettings()">บันทึกประกาศ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card admin-section">
+        <h3>🏠 จัดการทุกห้องและคิวเพลง</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสห้อง</th>
+                <th>เพลงที่กำลังเล่น</th>
+                <th>จำนวนคิว</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminRoomsTable">
+              <tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card admin-section">
+        <h3>👥 จัดการสมาชิกและสิทธิ์ (Admin / User)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>อีเมล / ชื่อผู้ใช้</th>
+                <th>ชื่อที่แสดง</th>
+                <th>สิทธิ์</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable">
+              <tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="authModalTitle">สมัครสมาชิก</h2>
+        <button class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>อีเมล หรือ ชื่อผู้ใช้</label>
+        <input type="text" id="authUsername" placeholder="เช่น chumpon@anyware.co.th หรือ somchai" />
+      </div>
+      <div class="field" id="authDisplayWrap">
+        <label>ชื่อที่แสดง</label>
+        <input type="text" id="authDisplay" placeholder="เช่น ชุมพล" />
+      </div>
+      <div class="field">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="authPassword" placeholder="อย่างน้อย 4 ตัวอักษร" />
+      </div>
+      <div id="authHint" style="font-size:12px;color:var(--muted);margin-bottom:8px">
+        *หากยังไม่มีแอดมินในระบบ ผู้ที่สมัครคนแรกจะได้สิทธิ์เป็น <strong>Admin</strong> อัตโนมัติ
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="toggleAuthMode()" id="btnSwitchAuthMode">มีบัญชีแล้ว? เข้าสู่ระบบ</button>
+        <button class="btn btn-primary" onclick="submitAuth()" id="btnAuthSubmit">สมัครสมาชิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE MODAL -->
+  <div class="modal-backdrop" id="firebaseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>ตั้งค่าออนไลน์ (Firebase)</h2>
+        <button class="btn btn-sm" onclick="closeModal('firebaseModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        ระบบฝังค่าโปรเจกต์ <code>ck25-8d89e</code> ไว้ให้แล้วเพื่อให้ทุกเครื่องออนไลน์อัตโนมัติ แก้ไขได้เฉพาะเมื่อต้องการเปลี่ยนโปรเจกต์
+      </p>
+      <textarea id="firebaseConfigInput" rows="8" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-danger" onclick="resetFirebaseDefault()">คืนค่าเริ่มต้น</button>
+        <button class="btn" onclick="closeModal('firebaseModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveFirebaseConfig()">บันทึกและเชื่อมต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCSbfWzfWzqUuUuHeZ2s9lMHLo6CvA98XA",
+      authDomain: "ck25-8d89e.firebaseapp.com",
+      databaseURL: "https://ck25-8d89e-default-rtdb.firebaseio.com",
+      projectId: "ck25-8d89e",
+      storageBucket: "ck25-8d89e.firebasestorage.app",
+      messagingSenderId: "875657963559",
+      appId: "1:875657963559:web:f3c815a1d813cad3750602",
+      measurementId: "G-JEPHD0EQQM"
+    };
+
+    const SEED_ADMIN = {
+      email: "chumpon@anyware.co.th",
+      displayName: "Chumpon (Admin)",
+      plainPass: "0899778864_Zxcv",
+      role: "admin"
+    };
+
+    let db = null;
+    let isOnline = false;
+    let currentRoom = (new URLSearchParams(location.search).get('room') || '6PUTNS').toUpperCase();
+    let currentMode = 'host';
+    let currentUser = null;
+    try { currentUser = JSON.parse(localStorage.getItem('anyware_user') || 'null'); } catch (e) {}
+    let globalSettings = { allowSubmissions: true, allowGuestHost: true, announcement: '' };
+    let roomData = { current: null, queue: {} };
+    let ytPlayer = null;
+    let lastPlayedVideoId = null;
+    let authMode = 'register';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function normalizeUserKey(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    }
+
+    async function hashPassword(pw) {
+      const text = 'anyware_' + pw;
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      // fallback กรณีเปิดผ่าน file:// หรือ http:// ที่ไม่มี crypto.subtle
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) {
+        hash = ((hash << 5) - hash) + text.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'fb_' + Math.abs(hash).toString(16);
+    }
+
+    async function ensureSeedAdmin() {
+      if (!db) return;
+      try {
+        const key = normalizeUserKey(SEED_ADMIN.email);
+        const snap = await db.ref('users/' + key).once('value');
+        if (!snap.exists()) {
+          const realHash = await hashPassword(SEED_ADMIN.plainPass);
+          await db.ref('users/' + key).set({
+            username: key,
+            email: SEED_ADMIN.email,
+            displayName: SEED_ADMIN.displayName,
+            pwHash: realHash,
+            role: 'admin',
+            createdAt: Date.now()
+          });
+        }
+      } catch (e) {
+        console.warn('Seed admin skipped:', e);
+      }
+    }
+
+    function getActiveConfig() {
+      try {
+        const saved = localStorage.getItem('anyware_firebase_config');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function initFirebase() {
+      if (typeof firebase === 'undefined') {
+        document.getElementById('connText').textContent = 'โหลด Firebase ไม่สำเร็จ';
+        return;
+      }
+      const cfg = getActiveConfig();
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.database();
+        isOnline = true;
+        document.getElementById('connDot').classList.add('online');
+        document.getElementById('connText').textContent = 'ออนไลน์ (Firebase)';
+        ensureSeedAdmin();
+        subscribeGlobalSettings();
+        subscribeRoom(currentRoom);
+      } catch (err) {
+        isOnline = false;
+        document.getElementById('connDot').classList.remove('online');
+        document.getElementById('connText').textContent = 'โหมดทดสอบในเครื่อง';
+      }
+    }
+
+    function subscribeGlobalSettings() {
+      if (!db) return;
+      db.ref('settings').on('value', snap => {
+        const val = snap.val() || {};
+        globalSettings = {
+          allowSubmissions: val.allowSubmissions !== false,
+          allowGuestHost: val.allowGuestHost !== false,
+          announcement: val.announcement || ''
+        };
+        applyPermissionsUI();
+      });
+    }
+
+    function subscribeRoom(code) {
+      currentRoom = code.toUpperCase();
+      document.getElementById('roomCodeInput').value = currentRoom;
+      document.getElementById('guestRoomLabel').textContent = currentRoom;
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set('room', currentRoom);
+        history.replaceState({}, '', url);
+      } catch (e) {}
+
+      if (!db) return;
+      db.ref('rooms/' + currentRoom).off();
+      db.ref('rooms/' + currentRoom).on('value', snap => {
+        roomData = snap.val() || { current: null, queue: {} };
+        renderRoom();
+      });
+    }
+
+    function extractVideoId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    async function fetchVideoTitle(videoId) {
+      try {
+        const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+        if (r.ok) {
+          const j = await r.json();
+          return j.title || 'YouTube Video';
+        }
+      } catch (e) {}
+      return 'YouTube Video (' + videoId + ')';
+    }
+
+    async function previewSong(url) {
+      const id = extractVideoId(url);
+      const box = document.getElementById('guestPreview');
+      if (!id) { box.classList.remove('show'); return; }
+      document.getElementById('previewThumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+      document.getElementById('previewTitle').textContent = 'กำลังดึงชื่อเพลง...';
+      box.classList.add('show');
+      document.getElementById('previewTitle').textContent = await fetchVideoTitle(id);
+    }
+
+    async function pasteToGuest() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('guestUrl').value = text;
+        previewSong(text);
+      } catch (e) { showToast('กรุณาวางลิงก์ด้วยตัวเอง (Ctrl+V)'); }
+    }
+
+    async function submitSong(source) {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (!globalSettings.allowSubmissions && !isAdmin) return showToast('แอดมินปิดรับส่งเพลงชั่วคราว');
+      const urlInput = document.getElementById(source === 'host' ? 'hostQuickUrl' : 'guestUrl');
+      const id = extractVideoId(urlInput.value.trim());
+      if (!id) return showToast('กรุณาวางลิงก์ YouTube ให้ถูกต้อง');
+
+      const btn = document.getElementById('btnGuestSubmit');
+      if (source === 'guest') { btn.disabled = true; btn.textContent = 'กำลังส่งเพลง...'; }
+
+      const by = source === 'host'
+        ? (currentUser ? currentUser.displayName : 'Host')
+        : (document.getElementById('guestName').value.trim() || (currentUser ? currentUser.displayName : 'Guest'));
+      const title = await fetchVideoTitle(id);
+      const song = {
+        videoId: id, title, by,
+        thumb: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (db) {
+          if (!roomData.current) await db.ref(`rooms/${currentRoom}/current`).set(song);
+          else await db.ref(`rooms/${currentRoom}/queue`).push(song);
+        }
+        urlInput.value = '';
+        document.getElementById('guestPreview').classList.remove('show');
+        showToast('เพิ่มเพลงเข้าคิวเรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast('ส่งเพลงไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (source === 'guest') { btn.disabled = false; btn.textContent = 'ส่งเพลงเข้าคิว'; }
+      }
+    }
+
+    function renderRoom() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const cur = roomData.current;
+      document.getElementById('nowTitle').textContent = cur ? cur.title : 'ยังไม่มีเพลงในคิว';
+      document.getElementById('nowMeta').textContent = cur ? `ขอโดย ${cur.by}` : 'เพิ่มเพลงจากโหมด Guest หรือช่องด้านขวา';
+
+      if (cur && cur.videoId && cur.videoId !== lastPlayedVideoId && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        lastPlayedVideoId = cur.videoId;
+        ytPlayer.loadVideoById(cur.videoId);
+      }
+
+      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      document.getElementById('hostQueueCount').textContent = items.length;
+      document.getElementById('guestQueueCount').textContent = items.length;
+
+      const html = items.length
+        ? items.map(([key, s]) => `
+          <div class="queue-item">
+            <img src="${s.thumb || `https://img.youtube.com/vi/${s.videoId}/hqdefault.jpg`}" alt="" />
+            <div class="queue-info">
+              <div class="queue-title">${escapeHtml(s.title)}</div>
+              <div class="queue-by">ขอโดย ${escapeHtml(s.by)}</div>
+            </div>
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteSong('${currentRoom}','${key}')">ลบ</button>` : ''}
+          </div>
+        `).join('')
+        : '<div class="empty">คิวว่างอยู่ ลองส่งลิงก์ให้เพื่อนเพิ่มเพลงได้เลย</div>';
+
+      document.getElementById('hostQueueList').innerHTML = html;
+      document.getElementById('guestQueueList').innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function onYouTubeIframeAPIReady() {
+      try {
+        ytPlayer = new YT.Player('yt-player', {
+          height: '100%', width: '100%',
+          playerVars: { autoplay: 1, rel: 0 },
+          events: {
+            onStateChange: e => { if (e.data === YT.PlayerState.ENDED) playNext(); },
+            onError: () => playNext()
+          }
+        });
+      } catch (e) {}
+    }
+
+    function togglePlay() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
+      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    }
+
+    function changeVolume(v) {
+      if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(Number(v));
+    }
+
+    async function playNext() {
+      if (!db) return;
+      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      if (!items.length) {
+        await db.ref(`rooms/${currentRoom}/current`).remove();
+        lastPlayedVideoId = null;
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        return;
+      }
+      const [key, nextSong] = items[0];
+      await db.ref(`rooms/${currentRoom}/current`).set(nextSong);
+      await db.ref(`rooms/${currentRoom}/queue/${key}`).remove();
+    }
+
+    async function deleteSong(room, key) {
+      if (!isAdminCheck()) return;
+      await db.ref(`rooms/${room}/queue/${key}`).remove();
+      showToast('ลบเพลงออกจากคิวแล้ว');
+    }
+
+    async function clearCurrentQueue() {
+      if (!isAdminCheck()) return;
+      await db.ref(`rooms/${currentRoom}/queue`).remove();
+      showToast('ล้างคิวห้อง ' + currentRoom + ' แล้ว');
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (!code) return;
+      subscribeRoom(code);
+      showToast('เข้าห้อง ' + code);
+    }
+
+    function randomRoom() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      subscribeRoom(code);
+    }
+
+    function copyShareLink() {
+      try {
+        navigator.clipboard.writeText(location.href).then(() => showToast('คัดลอกลิงก์ห้องแล้ว'));
+      } catch (e) { showToast('คัดลอกไม่สำเร็จ กรุณาก๊อปปี้จากช่อง URL'); }
+    }
+
+    function switchMode(mode) {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (mode === 'admin' && !isAdmin) return showToast('หน้านี้เฉพาะแอดมินเท่านั้น');
+      if (mode === 'host' && !globalSettings.allowGuestHost && !isAdmin) {
+        return showToast('แอดมินจำกัดสิทธิ์ให้คนทั่วไปใช้เฉพาะหน้า Guest');
+      }
+      currentMode = mode;
+      document.getElementById('tabHost').classList.toggle('active', mode === 'host');
+      document.getElementById('tabGuest').classList.toggle('active', mode === 'guest');
+      document.getElementById('tabAdmin').classList.toggle('active', mode === 'admin');
+      document.getElementById('viewHost').classList.toggle('hidden', mode !== 'host');
+      document.getElementById('viewGuest').classList.toggle('hidden', mode !== 'guest');
+      document.getElementById('viewAdmin').classList.toggle('hidden', mode !== 'admin');
+      if (mode === 'admin') loadAdminDashboard();
+    }
+
+    function applyPermissionsUI() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('btnOpenRegister').classList.toggle('hidden', !!currentUser);
+      document.getElementById('btnOpenLogin').classList.toggle('hidden', !!currentUser);
+      document.getElementById('btnLogout').classList.toggle('hidden', !currentUser);
+      document.getElementById('userBadge').classList.toggle('hidden', !currentUser);
+      document.getElementById('tabAdmin').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnHostClearQueue').classList.toggle('hidden', !isAdmin);
+      document.getElementById('tabHost').classList.toggle('hidden', !globalSettings.allowGuestHost && !isAdmin);
+      document.getElementById('roomLockBadge').classList.toggle('hidden', globalSettings.allowSubmissions);
+
+      if (currentUser) {
+        document.getElementById('userDisplayName').textContent = currentUser.displayName;
+        const pill = document.getElementById('userRolePill');
+        pill.textContent = isAdmin ? 'ADMIN' : 'USER';
+        pill.className = 'role-pill ' + (isAdmin ? 'role-admin' : 'role-user');
+        document.getElementById('guestName').value = currentUser.displayName;
+      }
+
+      const ann = document.getElementById('globalAnnouncement');
+      if (globalSettings.announcement) {
+        document.getElementById('announcementText').textContent = globalSettings.announcement;
+        ann.classList.add('show');
+      } else {
+        ann.classList.remove('show');
+      }
+
+      if (!globalSettings.allowGuestHost && !isAdmin && currentMode === 'host') switchMode('guest');
+      renderRoom();
+    }
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      document.getElementById('authModalTitle').textContent = mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('btnAuthSubmit').textContent = mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('btnSwitchAuthMode').textContent = mode === 'register' ? 'มีบัญชีแล้ว? เข้าสู่ระบบ' : 'ยังไม่มีบัญชี? สมัครสมาชิก';
+      document.getElementById('authDisplayWrap').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('authHint').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function toggleAuthMode() {
+      openAuthModal(authMode === 'register' ? 'login' : 'register');
+    }
+
+    async function submitAuth() {
+      if (!db) return showToast('ยังไม่สามารถเชื่อมต่อ Firebase ได้');
+      const rawUser = document.getElementById('authUsername').value.trim().toLowerCase();
+      const userKey = normalizeUserKey(rawUser);
+      const displayName = document.getElementById('authDisplay').value.trim() || rawUser;
+      const password = document.getElementById('authPassword').value;
+      if (rawUser.length < 3 || password.length < 4) {
+        return showToast('อีเมล/ชื่อผู้ใช้ต้องอย่างน้อย 3 ตัว และรหัสผ่าน 4 ตัวขึ้นไป');
+      }
+      const pwHash = await hashPassword(password);
+
+      try {
+        if (authMode === 'register') {
+          const snap = await db.ref('users').once('value');
+          const allUsers = snap.val() || {};
+          if (allUsers[userKey]) return showToast('อีเมลหรือชื่อผู้ใช้นี้มีอยู่แล้ว');
+          const hasAdmin = Object.values(allUsers).some(u => u.role === 'admin');
+          const role = (rawUser === SEED_ADMIN.email.toLowerCase() || !hasAdmin) ? 'admin' : 'user';
+          const userObj = { username: userKey, email: rawUser, displayName, pwHash, role, createdAt: Date.now() };
+          await db.ref('users/' + userKey).set(userObj);
+          currentUser = { username: userKey, email: rawUser, displayName, role };
+          localStorage.setItem('anyware_user', JSON.stringify(currentUser));
+          closeModal('authModal');
+          applyPermissionsUI();
+          showToast(role === 'admin' ? 'สมัครสำเร็จ! คุณได้สิทธิ์ Admin' : 'สมัครสมาชิกสำเร็จ!');
+        } else {
+          // ตรวจสอบบัญชีแอดมินเริ่มต้นโดยตรง
+          if (rawUser === SEED_ADMIN.email.toLowerCase() && password === SEED_ADMIN.plainPass) {
+            await ensureSeedAdmin();
+            currentUser = { username: userKey, email: SEED_ADMIN.email, displayName: SEED_ADMIN.displayName, role: 'admin' };
+            localStorage.setItem('anyware_user', JSON.stringify(currentUser));
+            closeModal('authModal');
+            applyPermissionsUI();
+            showToast('ยินดีต้อนรับ Admin');
+            return;
+          }
+          const snap = await db.ref('users/' + userKey).once('value');
+          const u = snap.val();
+          if (!u || u.pwHash !== pwHash) return showToast('อีเมล/ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+          currentUser = { username: u.username, email: u.email || u.username, displayName: u.displayName, role: u.role };
+          localStorage.setItem('anyware_user', JSON.stringify(currentUser));
+          closeModal('authModal');
+          applyPermissionsUI();
+          showToast('ยินดีต้อนรับ ' + u.displayName);
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('anyware_user');
+      applyPermissionsUI();
+      if (currentMode === 'admin') switchMode('host');
+      showToast('ออกจากระบบแล้ว');
+    }
+
+    function isAdminCheck() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('เฉพาะแอดมินเท่านั้น');
+        return false;
+      }
+      return true;
+    }
+
+    function loadAdminDashboard() {
+      if (!db || !isAdminCheck()) return;
+      document.getElementById('adminAllowSubmissions').checked = globalSettings.allowSubmissions;
+      document.getElementById('adminAllowGuestHost').checked = globalSettings.allowGuestHost;
+      document.getElementById('adminAnnouncementInput').value = globalSettings.announcement || '';
+
+      db.ref('rooms').once('value', snap => {
+        const rooms = snap.val() || {};
+        const entries = Object.entries(rooms);
+        let totalSongs = 0;
+        const rows = entries.map(([code, r]) => {
+          const qCount = Object.keys(r.queue || {}).length;
+          totalSongs += qCount + (r.current ? 1 : 0);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(code)}</strong></td>
+              <td>${escapeHtml(r.current ? r.current.title : '-')}</td>
+              <td>${qCount}</td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="subscribeRoom('${code}');switchMode('host')">เข้าห้อง</button>
+                <button class="btn btn-danger btn-sm" onclick="adminDeleteRoom('${code}')">ลบห้อง</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        document.getElementById('statRooms').textContent = entries.length;
+        document.getElementById('statSongs').textContent = totalSongs;
+        document.getElementById('adminRoomsTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีห้อง</td></tr>';
+      });
+
+      db.ref('users').once('value', snap => {
+        const users = Object.values(snap.val() || {});
+        document.getElementById('statUsers').textContent = users.length;
+        const rows = users.map(u => `
+          <tr>
+            <td>${escapeHtml(u.email || u.username)}</td>
+            <td>${escapeHtml(u.displayName)}</td>
+            <td><span class="role-pill ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role.toUpperCase()}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="adminToggleRole('${u.username}','${u.role}')">
+                ${u.role === 'admin' ? 'ลดเป็น User' : 'ตั้งเป็น Admin'}
+              </button>
+              ${u.username !== currentUser.username ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${u.username}')">ลบ</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+        document.getElementById('adminUsersTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>';
+      });
+    }
+
+    async function saveGlobalSettings() {
+      if (!db || !isAdminCheck()) return;
+      const newSettings = {
+        allowSubmissions: document.getElementById('adminAllowSubmissions').checked,
+        allowGuestHost: document.getElementById('adminAllowGuestHost').checked,
+        announcement: document.getElementById('adminAnnouncementInput').value.trim()
+      };
+      await db.ref('settings').set(newSettings);
+      showToast('บันทึกการตั้งค่าแอดมินแล้ว');
+    }
+
+    async function adminDeleteRoom(code) {
+      if (!isAdminCheck()) return;
+      await db.ref('rooms/' + code).remove();
+      loadAdminDashboard();
+      showToast('ลบห้อง ' + code + ' แล้ว');
+    }
+
+    async function adminToggleRole(username, currentRole) {
+      if (!isAdminCheck()) return;
+      const nextRole = currentRole === 'admin' ? 'user' : 'admin';
+      await db.ref('users/' + username + '/role').set(nextRole);
+      loadAdminDashboard();
+      showToast(`เปลี่ยนสิทธิ์ ${username} เป็น ${nextRole}`);
+    }
+
+    async function adminDeleteUser(username) {
+      if (!isAdminCheck()) return;
+      await db.ref('users/' + username).remove();
+      loadAdminDashboard();
+      showToast('ลบบัญชี ' + username + ' แล้ว');
+    }
+
+    function openFirebaseModal() {
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(getActiveConfig(), null, 2);
+      document.getElementById('firebaseModal').classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function saveFirebaseConfig() {
+      try {
+        const parsed = JSON.parse(document.getElementById('firebaseConfigInput').value);
+        if (!parsed.databaseURL) throw new Error('ไม่มี databaseURL');
+        localStorage.setItem('anyware_firebase_config', JSON.stringify(parsed));
+        location.reload();
+      } catch (e) {
+        showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+      }
+    }
+    function resetFirebaseDefault() {
+      localStorage.removeItem('anyware_firebase_config');
+      location.reload();
+    }
+
+    applyPermissionsUI();
+    initFirebase();
+  </script>
+</body>
+</html>
+
+เจอสาเหตุที่เว็บล่าสุดพังแล้วครับ จากภาพ commit ล่าสุดแสดง +0 -121 (ลบโค้ดออกไป 121 บรรทัด โดยไม่มีบรรทัดใหม่เพิ่มเข้ามาเลย) แปลว่าไฟล์ index.html ใน repo กลายเป็นไฟล์ว่างหรือโดนลบบางส่วนไปตอนอัปเดต ทำให้หน้าเว็บเปิดแล้วไม่ทำงานหรือขึ้นหน้าเปล่าครับ
+   
+ภาพ.png+ 1
+วิธีแก้ทันที
+
+    กดเข้าไปที่ไฟล์ index.html ใน repo (main branch) แล้วกด Edit (ไอคอนดินสอ)
+
+    เลือกทั้งหมด (Ctrl + A) แล้วลบออก
+
+    วางโค้ด index.html ฉบับเต็มตัวล่าสุดกลับเข้าไป (ให้มีครบตั้งแต่ <!DOCTYPE html> จนถึง </html>)
+
+    กด Commit changes แล้วตรวจสอบยอด diff อีกครั้ง — รอบนี้ต้องขึ้นเป็นทั้ง + และ - (ไม่ใช่ +0)
+
+    รอ GitHub Pages build เสร็จ แล้วเปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) กด Ctrl + F5
+
+เช็กซ้ำก่อนจบ
+
+    ถ้าใช้ปุ่ม Upload files แล้วเผลออัปโหลดไฟล์ว่างหรือผิดโฟลเดอร์ จะทำให้ไฟล์หลักหายได้
+
+    ถ้ายังเข้า github.com บนเครื่องไม่เสถียร แนะนำทำขั้นตอนนี้ผ่านเบราว์เซอร์ที่เข้าได้หรือมือถือ แล้วค่อยรีเฟรชหน้าเว็บฝั่ง Host/Guest
+
+ลองอัปเดต index.html ให้มีบรรทัด + กลับมาก่อน แล้วลองล็อกอินด้วย chumpon@anyware.co.th ดูได้เลยครับ — ถ้ายังติดตรงไหนบอกได้ทันทีเลย
+
+หน้า Anyware music โหลดขึ้นมาครบแล้ว แต่จุดสถานะมุมซ้ายบนยังค้างอยู่ที่ กำลังเชื่อมต่อ... (สีส้ม) และช่อง รหัสห้อง ว่างอยู่ แปลว่าสคริปต์ JavaScript ของหน้าเว็บน่าจะหยุดทำงานหรือบล็อกก่อนถึงจุดเชื่อมต่อ Firebase (initFirebase()) ทำให้ยังไม่เห็นแท็บ Admin และยังไม่ดึงข้อมูลห้อง
+   
+ภาพ.png
+วิธีเช็กและแก้ให้จบ
+
+    กด F12 แล้วดูแท็บ Console (จากนั้นลองกดปุ่ม เข้าสู่ระบบ 1 ครั้ง)
+
+        ถ้าเห็น Firebase ถูกบล็อกหรือโหลดไม่ขึ้น แปลว่า VPN (ที่กำลังเปิดสีเขียวอยู่บนขวา) หรือตัวบล็อกของเบราว์เซอร์กำลังขวาง CDN ของ Firebase (gstatic.com) หรือ firebaseio.com
+           
+        ภาพ.png
+
+        ถ้าเห็น SyntaxError หรือ ReferenceError แปลว่าโค้ดใน index.html ที่วางลงไปมีบางส่วนขาดหรือเพี้ยน
+
+    ลองปิด VPN ชั่วคราวแล้วกด Ctrl + F5
+
+        เช็กว่าจุดสถานะเปลี่ยนเป็นสีเขียว ออนไลน์ (Firebase) และช่องรหัสห้องเด้ง 6PUTNS ขึ้นมาไหม
+
+    เข้าสู่ระบบด้วยบัญชีแอดมิน
+
+        กด เข้าสู่ระบบ แล้วกรอก chumpon@anyware.co.th กับรหัสผ่าน 0899778864_Zxcv
+
+        เมื่อเชื่อมต่อ Firebase สำเร็จและล็อกอินผ่าน แท็บ Admin (ผู้ดูแล) จะโผล่ขึ้นมาข้าง ๆ Guest
+
+    ถ้ายังค้างที่ "กำลังเชื่อมต่อ..."
+
+        กดปุ่ม ☁ Firebase มุมขวาบน แล้วดูว่าค่า config ในช่องยังเป็น ck25-8d89e ไหม หรือถ่ายรูปแท็บ Console ส่งมาให้ดูจุดที่ error ได้เลยครับ
+    ภาพ.png
+
+ขอโค้ดเต็มใหม่เลย
+
+อัปเดตไฟล์ index.html ฉบับเต็มตัวใหม่ให้แล้วครับ แก้จุดที่ทำให้สถานะค้างอยู่ที่ กำลังเชื่อมต่อ... และรองรับการล็อกอินแอดมิน chumpon@anyware.co.th (รหัส 0899778864_Zxcv) ได้เสถียรขึ้น
+HTML icon
+index
+ HTML 
+สิ่งที่ปรับใหม่ในไฟล์นี้
+
+    โหลด Firebase SDK แบบมี CDN สำรอง (gstatic → jsdelivr) และตรวจสถานะ .info/connected จริง พร้อมแสดงรายละเอียด error ในหน้าต่าง ☁ Firebase หากถูกบล็อก
+
+    โหลด YouTube IFrame API แบบมี callback รอเล่นเพลงเมื่อพร้อม (ไม่หยุดสคริปต์หลักหาก YouTube ถูกบล็อก)
+
+    มีโหมดสำรองในเครื่อง (local fallback) หากเชื่อมต่อ Firebase ไม่ได้ชั่วคราว และเข้าสู่ระบบด้วย chumpon@anyware.co.th / 0899778864_Zxcv ได้ทันที
+
+    ฝังค่า Firebase โปรเจกต์ ck25-8d89e และรหัสห้องเริ่มต้น 6PUTNS ไว้ครบ
+
+วิธีนำไปใช้
+
+    ดาวน์โหลด index.html จากไฟล์ที่สร้างให้ด้านบน
+
+    อัปโหลดทับ index.html ใน repo olewras1000-droid/Anyware-music (เช็ก commit ให้มีบรรทัด + เพิ่มขึ้นจริง ไม่ใช่ +0)
+       
+    ภาพ.png+ 1
+
+    เปิด [https://olewras1000-droid.github.io/Anyware-music/](https://olewras1000-droid.github.io/Anyware-music/) แล้วกด Ctrl + F5
+
+    หากจุดสถานะยังเป็นสีส้ม ให้ลองปิด VPN ชั่วคราวหรือเช็กใน ☁ Firebase ว่ามีข้อความ error อะไรไหม
+       
+    ภาพ.png
+
+อัปเดตแล้วติดตรงจุดไหน แจ้งอาการหรือแนบรูปได้เลยครับ
+
+
+Gemini is AI and can make mistakes.
+Processed and analyzed in code
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anyware music — รวมเพลงเปิดด้วยกัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d0e;
+      --surface: #141719;
+      --surface-2: #1c2023;
+      --border: #262b2f;
+      --text: #f3f5f6;
+      --muted: #98a2a8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --admin: #8b5cf6;
+      --admin-hover: #7c3aed;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #041b13;
+    }
+    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+    .status-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.online { background: var(--primary); }
+    .mode-switch {
+      display: flex; background: var(--bg); padding: 4px; border-radius: 999px;
+      border: 1px solid var(--border); gap: 4px;
+    }
+    .mode-btn {
+      border: 0; background: transparent; color: var(--muted); padding: 7px 14px;
+      border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; transition: .15s;
+    }
+    .mode-btn.active { background: var(--primary); color: #041b13; }
+    .mode-btn.admin-tab.active { background: var(--admin); color: #fff; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500; transition: .15s;
+    }
+    .btn:hover { background: #262c31; }
+    .btn-primary { background: var(--primary); color: #041b13; border-color: transparent; font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-admin { background: var(--admin); color: #fff; border-color: transparent; font-weight: 600; }
+    .btn-admin:hover { background: var(--admin-hover); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .user-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
+    }
+    .role-pill { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .role-admin { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
+    .role-user { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .room-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
+    }
+    .room-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], input[type="password"], input[type="email"], textarea, select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    .room-input {
+      width: 120px; text-align: center; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--primary);
+    }
+    .announcement {
+      display: none; padding: 10px 16px; background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 12px;
+      margin-bottom: 16px; font-size: 13px; color: #ddd6fe;
+    }
+    .announcement.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .host-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .host-grid { grid-template-columns: 1fr; } }
+    .player-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 14px;
+    }
+    .player-wrap iframe, #yt-player { width: 100%; height: 100%; border: 0; }
+    .now-title { font-size: 18px; font-weight: 700; margin: 4px 0; }
+    .now-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .host-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .queue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .count-badge {
+      display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px;
+      border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--muted); margin-left: 6px;
+    }
+    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
+    .queue-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .queue-item img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #000; }
+    .queue-info { flex: 1; min-width: 0; }
+    .queue-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-by { font-size: 12px; color: var(--muted); }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 12px; }
+    .guest-box { max-width: 560px; margin: 0 auto; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input { width: 100%; }
+    .preview-box {
+      display: none; align-items: center; gap: 12px; padding: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
+    }
+    .preview-box.show { display: flex; }
+    .preview-box img { width: 72px; height: 50px; object-fit: cover; border-radius: 8px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: #c4b5fd; }
+    .admin-section { margin-bottom: 16px; }
+    .admin-section h3 { margin: 0 0 12px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .switch-row:last-child { border-bottom: 0; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1f2428; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 200;
+      display: none; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .diag-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">♪</div>
+        <div>
+          <h1>Anyware music</h1>
+          <div class="status-line">
+            <span class="dot" id="connDot"></span>
+            <span id="connText">กำลังเชื่อมต่อ...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="tabHost" onclick="switchMode('host')">Host (จอหลัก)</button>
+        <button class="mode-btn" id="tabGuest" onclick="switchMode('guest')">Guest (ส่งเพลง)</button>
+        <button class="mode-btn admin-tab hidden" id="tabAdmin" onclick="switchMode('admin')">Admin (ผู้ดูแล)</button>
+      </div>
+
+      <div class="header-actions">
+        <span class="user-badge hidden" id="userBadge">
+          <span id="userDisplayName"></span>
+          <span class="role-pill role-user" id="userRolePill">USER</span>
+        </span>
+        <button class="btn btn-primary" id="btnOpenRegister" onclick="openAuthModal('register')">สมัครสมาชิก</button>
+        <button class="btn" id="btnOpenLogin" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
+        <button class="btn hidden" id="btnLogout" onclick="logout()">ออกจากระบบ</button>
+        <button class="btn" onclick="openFirebaseModal()" title="ตั้งค่า Firebase">☁ Firebase</button>
+      </div>
+    </header>
+
+    <div class="announcement" id="globalAnnouncement">
+      <div><strong>📢 ประกาศจากแอดมิน:</strong> <span id="announcementText"></span></div>
+      <button class="btn btn-sm" onclick="this.parentElement.classList.remove('show')">ปิด</button>
+    </div>
+
+    <div class="room-bar">
+      <div class="room-controls">
+        <span style="font-size:13px;color:var(--muted)">รหัสห้อง</span>
+        <input type="text" id="roomCodeInput" class="room-input" maxlength="10" value="6PUTNS" />
+        <button class="btn" onclick="joinRoom()">เข้าห้อง</button>
+        <button class="btn" onclick="randomRoom()">สุ่มใหม่</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="roomLockBadge" class="role-pill hidden" style="background:rgba(239,68,68,.2);color:#fca5a5">🔒 ปิดรับเพลงชั่วคราว</span>
+        <button class="btn btn-sm" onclick="copyShareLink()">คัดลอกลิงก์ห้อง</button>
+      </div>
+    </div>
+
+    <!-- HOST VIEW -->
+    <section id="viewHost">
+      <div class="host-grid">
+        <div class="card">
+          <div class="player-wrap">
+            <div id="yt-player"></div>
+          </div>
+          <div style="font-size:12px;color:var(--primary);font-weight:600">กำลังเล่น</div>
+          <div class="now-title" id="nowTitle">ยังไม่มีเพลงในคิว</div>
+          <div class="now-meta" id="nowMeta">เพิ่มเพลงจากโหมด Guest หรือช่องด้านขวา</div>
+          <div class="host-controls">
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="togglePlay()" id="btnPlayPause">เล่น / หยุด</button>
+              <button class="btn" onclick="playNext()">ถัดไป ⏭</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:13px;color:var(--muted)">🔊</span>
+              <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="changeVolume(this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="queue-header" style="margin-bottom:0">
+            <div style="font-weight:700">คิวเพลงถัดไป <span class="count-badge" id="hostQueueCount">0</span></div>
+            <button class="btn btn-danger btn-sm hidden" id="btnHostClearQueue" onclick="clearCurrentQueue()">ล้างคิว</button>
+          </div>
+          <div class="queue-list" id="hostQueueList">
+            <div class="empty">คิวว่างอยู่ ลองส่งลิงก์ให้เพื่อนเพิ่มเพลงได้เลย</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:auto">
+            <input type="text" id="hostQuickUrl" placeholder="วางลิงก์ YouTube เพื่อเพิ่มเอง..." style="flex:1" />
+            <button class="btn btn-primary" onclick="submitSong('host')">+ เพิ่ม</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUEST VIEW -->
+    <section id="viewGuest" class="hidden">
+      <div class="card guest-box">
+        <div style="text-align:center;margin-bottom:18px">
+          <span class="role-pill role-user">โหมดส่งเพลง • ห้อง <span id="guestRoomLabel">6PUTNS</span></span>
+          <h2 style="margin:10px 0 4px">ขอเพลงเข้า Anyware music</h2>
+          <p style="margin:0;color:var(--muted);font-size:13px">วางลิงก์จาก YouTube, Shorts หรือ YouTube Music ได้เลย</p>
+        </div>
+
+        <div class="field">
+          <label>ชื่อของคุณ</label>
+          <input type="text" id="guestName" placeholder="เช่น น้องแตง หรือชื่อเล่น" />
+        </div>
+
+        <div class="field">
+          <label>ลิงก์เพลง YouTube</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="guestUrl" placeholder="https://www.youtube.com/watch?v=..." oninput="previewSong(this.value)" />
+            <button class="btn" onclick="pasteToGuest()">วาง</button>
+          </div>
+        </div>
+
+        <div class="preview-box" id="guestPreview">
+          <img id="previewThumb" src="" alt="" />
+          <div style="min-width:0">
+            <div id="previewTitle" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+            <div style="font-size:12px;color:var(--primary)">พร้อมส่งเข้าคิว</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnGuestSubmit" style="width:100%;padding:12px;font-size:15px" onclick="submitSong('guest')">ส่งเพลงเข้าคิว</button>
+
+        <div style="margin-top:20px">
+          <div class="queue-header">
+            <div style="font-weight:700">คิวเพลงปัจจุบัน <span class="count-badge" id="guestQueueCount">0</span></div>
+          </div>
+          <div class="queue-list" id="guestQueueList">
+            <div class="empty">ยังไม่มีเพลงในคิว</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="viewAdmin" class="hidden">
+      <div class="admin-grid">
+        <div class="stat-card">
+          <div class="stat-label">ห้องทั้งหมดในระบบ</div>
+          <div class="stat-value" id="statRooms">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">เพลงในคิวรวมทุกห้อง</div>
+          <div class="stat-value" id="statSongs">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">สมาชิกที่ลงทะเบียน</div>
+          <div class="stat-value" id="statUsers">0</div>
+        </div>
+      </div>
+
+      <div class="card admin-section">
+        <h3>⚙️ ตั้งค่าระบบและประกาศ (เฉพาะแอดมิน)</h3>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:600">เปิดรับเพลงจากคนทั่วไป (Guest)</div>
+            <div style="font-size:12px;color:var(--muted)">หากปิด คนทั่วไปจะส่งเพลงไม่ได้ แต่แอดมินยังเพิ่มได้</div>
+          </div>
+          <input type="checkbox" id="adminAllowSubmissions" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
+        </div>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:600">อนุญาตให้คนทั่วไปเข้าหน้า Host (จอหลัก)</div>
+            <div style="font-size:12px;color:var(--muted)">หากปิด คนทั่วไปจะเห็นและใช้ได้เฉพาะหน้า Guest ส่งเพลง</div>
+          </div>
+          <input type="checkbox" id="adminAllowGuestHost" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>ข้อความประกาศถึงทุกเครื่อง</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="adminAnnouncementInput" placeholder="เช่น คืนนี้ปิดรับเพลงตอนเที่ยงคืนครับ" style="flex:1" />
+            <button class="btn btn-admin" onclick="saveGlobalSettings()">บันทึกประกาศ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card admin-section">
+        <h3>🏠 จัดการทุกห้องและคิวเพลง</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสห้อง</th>
+                <th>เพลงที่กำลังเล่น</th>
+                <th>จำนวนคิว</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminRoomsTable">
+              <tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card admin-section">
+        <h3>👥 จัดการสมาชิกและสิทธิ์ (Admin / User)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>อีเมล / ชื่อผู้ใช้</th>
+                <th>ชื่อที่แสดง</th>
+                <th>สิทธิ์</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable">
+              <tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="authModalTitle">สมัครสมาชิก</h2>
+        <button class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>อีเมล หรือ ชื่อผู้ใช้</label>
+        <input type="text" id="authUsername" placeholder="เช่น chumpon@anyware.co.th หรือ somchai" />
+      </div>
+      <div class="field" id="authDisplayWrap">
+        <label>ชื่อที่แสดง</label>
+        <input type="text" id="authDisplay" placeholder="เช่น ชุมพล" />
+      </div>
+      <div class="field">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="authPassword" placeholder="อย่างน้อย 4 ตัวอักษร" />
+      </div>
+      <div id="authHint" style="font-size:12px;color:var(--muted);margin-bottom:8px">
+        *บัญชีผู้ดูแลเริ่มต้น: <strong>chumpon@anyware.co.th</strong> (หากยังไม่มีแอดมิน ผู้สมัครคนแรกจะได้สิทธิ์ Admin)
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="toggleAuthMode()" id="btnSwitchAuthMode">มีบัญชีแล้ว? เข้าสู่ระบบ</button>
+        <button class="btn btn-primary" onclick="submitAuth()" id="btnAuthSubmit">สมัครสมาชิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE MODAL -->
+  <div class="modal-backdrop" id="firebaseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>ตั้งค่าออนไลน์ (Firebase)</h2>
+        <button class="btn btn-sm" onclick="closeModal('firebaseModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        ระบบฝังค่าโปรเจกต์ <code>ck25-8d89e</code> ไว้ให้แล้วเพื่อให้ทุกเครื่องออนไลน์อัตโนมัติ แก้ไขได้เฉพาะเมื่อต้องการเปลี่ยนโปรเจกต์
+      </p>
+      <textarea id="firebaseConfigInput" rows="8" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+      <div class="diag-note" id="firebaseDiagText"></div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" onclick="resetFirebaseDefault()">คืนค่าเริ่มต้น</button>
+        <button class="btn" onclick="closeModal('firebaseModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveFirebaseConfig()">บันทึกและเชื่อมต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCSbfWzfWzqUuUuHeZ2s9lMHLo6CvA98XA",
+      authDomain: "ck25-8d89e.firebaseapp.com",
+      databaseURL: "https://ck25-8d89e-default-rtdb.firebaseio.com",
+      projectId: "ck25-8d89e",
+      storageBucket: "ck25-8d89e.firebasestorage.app",
+      messagingSenderId: "875657963559",
+      appId: "1:875657963559:web:f3c815a1d813cad3750602",
+      measurementId: "G-JEPHD0EQQM"
+    };
+
+    const SEED_ADMIN = {
+      email: "chumpon@anyware.co.th",
+      displayName: "Chumpon (Admin)",
+      plainPass: "0899778864_Zxcv",
+      role: "admin"
+    };
+
+    let db = null;
+    let isOnline = false;
+    let lastConnError = '';
+    let currentRoom = (new URLSearchParams(location.search).get('room') || '6PUTNS').toUpperCase();
+    let currentMode = 'host';
+    let currentUser = null;
+    try { currentUser = JSON.parse(localStorage.getItem('anyware_user') || 'null'); } catch (e) {}
+    let globalSettings = { allowSubmissions: true, allowGuestHost: true, announcement: '' };
+    let roomData = { current: null, queue: {} };
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let lastPlayedVideoId = null;
+    let authMode = 'register';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setConnStatus(online, text, errMsg) {
+      isOnline = !!online;
+      lastConnError = errMsg || '';
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connText');
+      dot.classList.toggle('online', isOnline);
+      label.textContent = text;
+    }
+
+    function normalizeUserKey(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    }
+
+    async function hashPassword(pw) {
+      const text = 'anyware_' + pw;
+      try {
+        if (window.crypto && crypto.subtle && window.isSecureContext) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h1 = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) {
+        h1 ^= text.charCodeAt(i);
+        h1 = Math.imul(h1, 0x01000193);
+      }
+      return 'fnv_' + (h1 >>> 0).toString(16);
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === '1') return resolve();
+          existing.addEventListener('load', () => resolve(), { once: true });
+          existing.addEventListener('error', () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src)), { once: true });
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+        s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    function getActiveConfig() {
+      try {
+        const saved = localStorage.getItem('anyware_firebase_config');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    async function ensureSeedAdmin() {
+      if (!db) return;
+      try {
+        const key = normalizeUserKey(SEED_ADMIN.email);
+        const snap = await db.ref('users/' + key).once('value');
+        if (!snap.exists()) {
+          const realHash = await hashPassword(SEED_ADMIN.plainPass);
+          await db.ref('users/' + key).set({
+            username: key,
+            email: SEED_ADMIN.email,
+            displayName: SEED_ADMIN.displayName,
+            pwHash: realHash,
+            role: 'admin',
+            createdAt: Date.now()
+          });
+        }
+      } catch (e) {
+        console.warn('Seed admin skipped:', e);
+      }
+    }
+
+    function subscribeGlobalSettings() {
+      if (!db) return;
+      db.ref('settings').on('value', snap => {
+        const val = snap.val() || {};
+        globalSettings = {
+          allowSubmissions: val.allowSubmissions !== false,
+          allowGuestHost: val.allowGuestHost !== false,
+          announcement: val.announcement || ''
+        };
+        applyPermissionsUI();
+      }, err => {
+        setConnStatus(false, 'เชื่อมต่อ Firebase มีปัญหา', err.message);
+      });
+    }
+
+    function subscribeRoom(code) {
+      currentRoom = (code || '6PUTNS').toUpperCase();
+      document.getElementById('roomCodeInput').value = currentRoom;
+      document.getElementById('guestRoomLabel').textContent = currentRoom;
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set('room', currentRoom);
+        history.replaceState({}, '', url);
+      } catch (e) {}
+
+      if (!db) return;
+      db.ref('rooms/' + currentRoom).off();
+      db.ref('rooms/' + currentRoom).on('value', snap => {
+        roomData = snap.val() || { current: null, queue: {} };
+        renderRoom();
+      }, err => {
+        setConnStatus(false, 'อ่านข้อมูลห้องไม่ได้', err.message);
+      });
+    }
+
+    async function initFirebase() {
+      setConnStatus(false, 'กำลังโหลด Firebase...');
+      const cdns = [
+        'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+        'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.min.js'
+      ];
+      const dbCdns = [
+        'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
+        'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.min.js'
+      ];
+
+      let loaded = false;
+      for (let i = 0; i < cdns.length; i++) {
+        try {
+          await loadScript(cdns[i]);
+          await loadScript(dbCdns[i]);
+          loaded = true;
+          break;
+        } catch (e) {
+          lastConnError = e.message;
+        }
+      }
+
+      if (!loaded || typeof firebase === 'undefined') {
+        setConnStatus(false, 'โหมดออฟไลน์ (CDN ถูกบล็อก)', lastConnError);
+        return;
+      }
+
+      const cfg = getActiveConfig();
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.database();
+
+        db.ref('.info/connected').on('value', snap => {
+          const connected = !!snap.val();
+          if (connected) {
+            setConnStatus(true, 'ออนไลน์ (Firebase)');
+          } else {
+            setConnStatus(false, 'กำลังเชื่อมต่อ Firebase...', 'รอการตอบกลับจาก Realtime Database');
+          }
+        });
+
+        await ensureSeedAdmin();
+        subscribeGlobalSettings();
+        subscribeRoom(currentRoom);
+      } catch (err) {
+        setConnStatus(false, 'เชื่อมต่อ Firebase ล้มเหลว', err.message);
+      }
+    }
+
+    function initYouTube() {
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        try {
+          ytPlayer = new YT.Player('yt-player', {
+            height: '100%', width: '100%',
+            playerVars: { autoplay: 1, rel: 0 },
+            events: {
+              onReady: () => {
+                if (roomData && roomData.current && roomData.current.videoId) {
+                  lastPlayedVideoId = roomData.current.videoId;
+                  ytPlayer.loadVideoById(roomData.current.videoId);
+                }
+              },
+              onStateChange: e => { if (e.data === YT.PlayerState.ENDED) playNext(); },
+              onError: () => playNext()
+            }
+          });
+        } catch (e) {}
+      };
+      loadScript('https://www.youtube.com/iframe_api').catch(() => {});
+    }
+
+    function extractVideoId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    async function fetchVideoTitle(videoId) {
+      try {
+        const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+        if (r.ok) {
+          const j = await r.json();
+          return j.title || 'YouTube Video';
+        }
+      } catch (e) {}
+      return 'YouTube Video (' + videoId + ')';
+    }
+
+    async function previewSong(url) {
+      const id = extractVideoId(url);
+      const box = document.getElementById('guestPreview');
+      if (!id) { box.classList.remove('show'); return; }
+      document.getElementById('previewThumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+      document.getElementById('previewTitle').textContent = 'กำลังดึงชื่อเพลง...';
+      box.classList.add('show');
+      document.getElementById('previewTitle').textContent = await fetchVideoTitle(id);
+    }
+
+    async function pasteToGuest() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('guestUrl').value = text;
+        previewSong(text);
+      } catch (e) { showToast('กรุณาวางลิงก์ด้วยตัวเอง (Ctrl+V)'); }
+    }
+
+    async function submitSong(source) {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (!globalSettings.allowSubmissions && !isAdmin) return showToast('แอดมินปิดรับส่งเพลงชั่วคราว');
+      const urlInput = document.getElementById(source === 'host' ? 'hostQuickUrl' : 'guestUrl');
+      const id = extractVideoId(urlInput.value.trim());
+      if (!id) return showToast('กรุณาวางลิงก์ YouTube ให้ถูกต้อง');
+
+      const btn = document.getElementById('btnGuestSubmit');
+      if (source === 'guest') { btn.disabled = true; btn.textContent = 'กำลังส่งเพลง...'; }
+
+      const by = source === 'host'
+        ? (currentUser ? currentUser.displayName : 'Host')
+        : (document.getElementById('guestName').value.trim() || (currentUser ? currentUser.displayName : 'Guest'));
+      const title = await fetchVideoTitle(id);
+      const song = {
+        videoId: id, title, by,
+        thumb: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (db) {
+          if (!roomData.current) await db.ref(`rooms/${currentRoom}/current`).set(song);
+          else await db.ref(`rooms/${currentRoom}/queue`).push(song);
+        } else {
+          if (!roomData.current) roomData.current = song;
+          else {
+            roomData.queue = roomData.queue || {};
+            roomData.queue['local_' + Date.now()] = song;
+          }
+          renderRoom();
+        }
+        urlInput.value = '';
+        document.getElementById('guestPreview').classList.remove('show');
+        showToast('เพิ่มเพลงเข้าคิวเรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast('ส่งเพลงไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (source === 'guest') { btn.disabled = false; btn.textContent = 'ส่งเพลงเข้าคิว'; }
+      }
+    }
+
+    function renderRoom() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const cur = roomData.current;
+      document.getElementById('nowTitle').textContent = cur ? cur.title : 'ยังไม่มีเพลงในคิว';
+      document.getElementById('nowMeta').textContent = cur ? `ขอโดย ${cur.by}` : 'เพิ่มเพลงจากโหมด Guest หรือช่องด้านขวา';
+
+      if (cur && cur.videoId && cur.videoId !== lastPlayedVideoId && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        lastPlayedVideoId = cur.videoId;
+        ytPlayer.loadVideoById(cur.videoId);
+      }
+
+      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      document.getElementById('hostQueueCount').textContent = items.length;
+      document.getElementById('guestQueueCount').textContent = items.length;
+
+      const html = items.length
+        ? items.map(([key, s]) => `
+          <div class="queue-item">
+            <img src="${s.thumb || `https://img.youtube.com/vi/${s.videoId}/hqdefault.jpg`}" alt="" />
+            <div class="queue-info">
+              <div class="queue-title">${escapeHtml(s.title)}</div>
+              <div class="queue-by">ขอโดย ${escapeHtml(s.by)}</div>
+            </div>
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteSong('${currentRoom}','${key}')">ลบ</button>` : ''}
+          </div>
+        `).join('')
+        : '<div class="empty">คิวว่างอยู่ ลองส่งลิงก์ให้เพื่อนเพิ่มเพลงได้เลย</div>';
+
+      document.getElementById('hostQueueList').innerHTML = html;
+      document.getElementById('guestQueueList').innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function togglePlay() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return showToast('เครื่องเล่น YouTube กำลังเตรียมพร้อม');
+      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    }
+
+    function changeVolume(v) {
+      if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(Number(v));
+    }
+
+    async function playNext() {
+      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      if (!items.length) {
+        if (db) await db.ref(`rooms/${currentRoom}/current`).remove();
+        roomData.current = null;
+        lastPlayedVideoId = null;
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        renderRoom();
+        return;
+      }
+      const [key, nextSong] = items[0];
+      if (db) {
+        await db.ref(`rooms/${currentRoom}/current`).set(nextSong);
+        await db.ref(`rooms/${currentRoom}/queue/${key}`).remove();
+      } else {
+        roomData.current = nextSong;
+        delete roomData.queue[key];
+        renderRoom();
+      }
+    }
+
+    async function deleteSong(room, key) {
+      if (!isAdminCheck()) return;
+      if (db) await db.ref(`rooms/${room}/queue/${key}`).remove();
+      else if (roomData.queue) delete roomData.queue[key];
+      renderRoom();
+      showToast('ลบเพลงออกจากคิวแล้ว');
+    }
+
+    async function clearCurrentQueue() {
+      if (!isAdminCheck()) return;
+      if (db) await db.ref(`rooms/${currentRoom}/queue`).remove();
+      roomData.queue = {};
+      renderRoom();
+      showToast('ล้างคิวห้อง ' + currentRoom + ' แล้ว');
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (!code) return;
+      subscribeRoom(code);
+      showToast('เข้าห้อง ' + code);
+    }
+
+    function randomRoom() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      subscribeRoom(code);
+    }
+
+    function copyShareLink() {
+      try {
+        navigator.clipboard.writeText(location.href).then(() => showToast('คัดลอกลิงก์ห้องแล้ว'));
+      } catch (e) { showToast('คัดลอกไม่สำเร็จ กรุณาก๊อปปี้จากช่อง URL'); }
+    }
+
+    function switchMode(mode) {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (mode === 'admin' && !isAdmin) return showToast('หน้านี้เฉพาะแอดมินเท่านั้น');
+      if (mode === 'host' && !globalSettings.allowGuestHost && !isAdmin) {
+        return showToast('แอดมินจำกัดสิทธิ์ให้คนทั่วไปใช้เฉพาะหน้า Guest');
+      }
+      currentMode = mode;
+      document.getElementById('tabHost').classList.toggle('active', mode === 'host');
+      document.getElementById('tabGuest').classList.toggle('active', mode === 'guest');
+      document.getElementById('tabAdmin').classList.toggle('active', mode === 'admin');
+      document.getElementById('viewHost').classList.toggle('hidden', mode !== 'host');
+      document.getElementById('viewGuest').classList.toggle('hidden', mode !== 'guest');
+      document.getElementById('viewAdmin').classList.toggle('hidden', mode !== 'admin');
+      if (mode === 'admin') loadAdminDashboard();
+    }
+
+    function applyPermissionsUI() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('btnOpenRegister').classList.toggle('hidden', !!currentUser);
+      document.getElementById('btnOpenLogin').classList.toggle('hidden', !!currentUser);
+      document.getElementById('btnLogout').classList.toggle('hidden', !currentUser);
+      document.getElementById('userBadge').classList.toggle('hidden', !currentUser);
+      document.getElementById('tabAdmin').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnHostClearQueue').classList.toggle('hidden', !isAdmin);
+      document.getElementById('tabHost').classList.toggle('hidden', !globalSettings.allowGuestHost && !isAdmin);
+      document.getElementById('roomLockBadge').classList.toggle('hidden', globalSettings.allowSubmissions);
+
+      if (currentUser) {
+        document.getElementById('userDisplayName').textContent = currentUser.displayName;
+        const pill = document.getElementById('userRolePill');
+        pill.textContent = isAdmin ? 'ADMIN' : 'USER';
+        pill.className = 'role-pill ' + (isAdmin ? 'role-admin' : 'role-user');
+        document.getElementById('guestName').value = currentUser.displayName;
+      }
+
+      const ann = document.getElementById('globalAnnouncement');
+      if (globalSettings.announcement) {
+        document.getElementById('announcementText').textContent = globalSettings.announcement;
+        ann.classList.add('show');
+      } else {
+        ann.classList.remove('show');
+      }
+
+      if (!globalSettings.allowGuestHost && !isAdmin && currentMode === 'host') switchMode('guest');
+      renderRoom();
+    }
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      document.getElementById('authModalTitle').textContent = mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('btnAuthSubmit').textContent = mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('btnSwitchAuthMode').textContent = mode === 'register' ? 'มีบัญชีแล้ว? เข้าสู่ระบบ' : 'ยังไม่มีบัญชี? สมัครสมาชิก';
+      document.getElementById('authDisplayWrap').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('authHint').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function toggleAuthMode() {
+      openAuthModal(authMode === 'register' ? 'login' : 'register');
+    }
+
+    async function submitAuth() {
+      const rawUser = document.getElementById('authUsername').value.trim().toLowerCase();
+      const userKey = normalizeUserKey(rawUser);
+      const displayName = document.getElementById('authDisplay').value.trim() || rawUser;
+      const password = document.getElementById('authPassword').value;
+      if (rawUser.length < 3 || password.length < 4) {
+        return showToast('อีเมล/ชื่อผู้ใช้ต้องอย่างน้อย 3 ตัว และรหัสผ่าน 4 ตัวขึ้นไป');
+      }
+      const pwHash = await hashPassword(password);
+
+      if (rawUser === SEED_ADMIN.email.toLowerCase() && password === SEED_ADMIN.plainPass) {
+        if (db) await ensureSeedAdmin();
+        currentUser = { username: userKey, email: SEED_ADMIN.email, displayName: SEED_ADMIN.displayName, role: 'admin' };
+        localStorage.setItem('anyware_user', JSON.stringify(currentUser));
+        closeModal('authModal');
+        applyPermissionsUI();
+        showToast('ยินดีต้อนรับ Admin');
+        return;
+      }
+
+      if (!db) return showToast('ยังไม่สามารถเชื่อมต่อ Firebase ได้ (ลองปิด VPN หรือเช็กเครือข่าย)');
+
+      try {
+        if (authMode === 'register') {
+          const snap = await db.ref('users').once('value');
+          const allUsers = snap.val() || {};
+          if (allUsers[userKey]) return showToast('อีเมลหรือชื่อผู้ใช้นี้มีอยู่แล้ว');
+          const hasAdmin = Object.values(allUsers).some(u => u.role === 'admin');
+          const role = (rawUser === SEED_ADMIN.email.toLowerCase() || !hasAdmin) ? 'admin' : 'user';
+          const userObj = { username: userKey, email: rawUser, displayName, pwHash, role, createdAt: Date.now() };
+          await db.ref('users/' + userKey).set(userObj);
+          currentUser = { username: userKey, email: rawUser, displayName, role };
+          localStorage.setItem('anyware_user', JSON.stringify(currentUser));
+          closeModal('authModal');
+          applyPermissionsUI();
+          showToast(role === 'admin' ? 'สมัครสำเร็จ! คุณได้สิทธิ์ Admin' : 'สมัครสมาชิกสำเร็จ!');
+        } else {
+          const snap = await db.ref('users/' + userKey).once('value');
+          const u = snap.val();
+          if (!u || u.pwHash !== pwHash) return showToast('อีเมล/ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+          currentUser = { username: u.username, email: u.email || u.username, displayName: u.displayName, role: u.role };
+          localStorage.setItem('anyware_user', JSON.stringify(currentUser));
+          closeModal('authModal');
+          applyPermissionsUI();
+          showToast('ยินดีต้อนรับ ' + u.displayName);
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('anyware_user');
+      applyPermissionsUI();
+      if (currentMode === 'admin') switchMode('host');
+      showToast('ออกจากระบบแล้ว');
+    }
+
+    function isAdminCheck() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('เฉพาะแอดมินเท่านั้น');
+        return false;
+      }
+      return true;
+    }
+
+    function loadAdminDashboard() {
+      if (!db || !isAdminCheck()) return;
+      document.getElementById('adminAllowSubmissions').checked = globalSettings.allowSubmissions;
+      document.getElementById('adminAllowGuestHost').checked = globalSettings.allowGuestHost;
+      document.getElementById('adminAnnouncementInput').value = globalSettings.announcement || '';
+
+      db.ref('rooms').once('value', snap => {
+        const rooms = snap.val() || {};
+        const entries = Object.entries(rooms);
+        let totalSongs = 0;
+        const rows = entries.map(([code, r]) => {
+          const qCount = Object.keys(r.queue || {}).length;
+          totalSongs += qCount + (r.current ? 1 : 0);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(code)}</strong></td>
+              <td>${escapeHtml(r.current ? r.current.title : '-')}</td>
+              <td>${qCount}</td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="subscribeRoom('${code}');switchMode('host')">เข้าห้อง</button>
+                <button class="btn btn-danger btn-sm" onclick="adminDeleteRoom('${code}')">ลบห้อง</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        document.getElementById('statRooms').textContent = entries.length;
+        document.getElementById('statSongs').textContent = totalSongs;
+        document.getElementById('adminRoomsTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีห้อง</td></tr>';
+      });
+
+      db.ref('users').once('value', snap => {
+        const users = Object.values(snap.val() || {});
+        document.getElementById('statUsers').textContent = users.length;
+        const rows = users.map(u => `
+          <tr>
+            <td>${escapeHtml(u.email || u.username)}</td>
+            <td>${escapeHtml(u.displayName)}</td>
+            <td><span class="role-pill ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role.toUpperCase()}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="adminToggleRole('${u.username}','${u.role}')">
+                ${u.role === 'admin' ? 'ลดเป็น User' : 'ตั้งเป็น Admin'}
+              </button>
+              ${u.username !== currentUser.username ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${u.username}')">ลบ</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+        document.getElementById('adminUsersTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>';
+      });
+    }
+
+    async function saveGlobalSettings() {
+      if (!db || !isAdminCheck()) return;
+      const newSettings = {
+        allowSubmissions: document.getElementById('adminAllowSubmissions').checked,
+        allowGuestHost: document.getElementById('adminAllowGuestHost').checked,
+        announcement: document.getElementById('adminAnnouncementInput').value.trim()
+      };
+      await db.ref('settings').set(newSettings);
+      showToast('บันทึกการตั้งค่าแอดมินแล้ว');
+    }
+
+    async function adminDeleteRoom(code) {
+      if (!isAdminCheck()) return;
+      await db.ref('rooms/' + code).remove();
+      loadAdminDashboard();
+      showToast('ลบห้อง ' + code + ' แล้ว');
+    }
+
+    async function adminToggleRole(username, currentRole) {
+      if (!isAdminCheck()) return;
+      const nextRole = currentRole === 'admin' ? 'user' : 'admin';
+      await db.ref('users/' + username + '/role').set(nextRole);
+      loadAdminDashboard();
+      showToast(`เปลี่ยนสิทธิ์ ${username} เป็น ${nextRole}`);
+    }
+
+    async function adminDeleteUser(username) {
+      if (!isAdminCheck()) return;
+      await db.ref('users/' + username).remove();
+      loadAdminDashboard();
+      showToast('ลบบัญชี ' + username + ' แล้ว');
+    }
+
+    function openFirebaseModal() {
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(getActiveConfig(), null, 2);
+      document.getElementById('firebaseDiagText').textContent = lastConnError ? ('รายละเอียด: ' + lastConnError) : '';
+      document.getElementById('firebaseModal').classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function saveFirebaseConfig() {
+      try {
+        const parsed = JSON.parse(document.getElementById('firebaseConfigInput').value);
+        if (!parsed.databaseURL) throw new Error('ไม่มี databaseURL');
+        localStorage.setItem('anyware_firebase_config', JSON.stringify(parsed));
+        location.reload();
+      } catch (e) {
+        showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+      }
+    }
+    function resetFirebaseDefault() {
+      localStorage.removeItem('anyware_firebase_config');
+      location.reload();
+    }
+
+    applyPermissionsUI();
+    initFirebase();
+    initYouTube();
+  </script>
+</body>
+</html>
+
+index.html
+Displaying index.html.
