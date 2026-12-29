@@ -588,7 +588,10 @@
                 ประวัติ <span class="count-badge" id="hostHistoryCount">0</span>
               </button>
             </div>
-            <button class="btn btn-danger btn-sm hidden" id="btnHostClearQueue" onclick="clearCurrentQueue()">ล้างคิว</button>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-danger btn-sm hidden" id="btnHostClearQueue" onclick="clearCurrentQueue()">ล้างคิว</button>
+              <button class="btn btn-danger btn-sm hidden" id="btnHostClearHistory" onclick="clearCurrentHistory()">ล้างประวัติ</button>
+            </div>
           </div>
           <div class="queue-list" id="hostQueueList">
             <div class="empty">คิวว่างอยู่ วางลิงก์ YouTube ด้านล่างเพื่อเพิ่มเพลงได้เลย</div>
@@ -735,6 +738,7 @@
     let ytPlayer = null;
     let lastPlayedVideoId = null;
     let gateTab = 'login';
+    let activeQueueTab = 'queue';
     let userRoleRef = null;
 
     function initXmasDecor() {
@@ -1154,18 +1158,37 @@
         thumb: song.thumb || `https://img.youtube.com/vi/${song.videoId}/hqdefault.jpg`,
         playedAt: Date.now()
       };
-      if (db) db.ref(`rooms/${currentRoom}/history`).push(entry).catch(() => {});
-      else {
+      if (db) {
+        const ref = db.ref(`rooms/${currentRoom}/history`);
+        ref.push(entry).then(() => {
+          ref.once('value', snap => {
+            const entries = Object.entries(snap.val() || {})
+              .sort((a, b) => (a[1].playedAt || 0) - (b[1].playedAt || 0));
+            const extra = entries.length - 50;
+            if (extra > 0) {
+              entries.slice(0, extra).forEach(([k]) => ref.child(k).remove());
+            }
+          });
+        }).catch(() => {});
+      } else {
         roomData.history = roomData.history || {};
         roomData.history['h_' + Date.now()] = entry;
       }
     }
 
     function switchQueueTab(tab) {
+      activeQueueTab = tab;
       document.getElementById('subTabQueue').classList.toggle('active', tab === 'queue');
       document.getElementById('subTabHistory').classList.toggle('active', tab === 'history');
       document.getElementById('hostQueueList').classList.toggle('hidden', tab !== 'queue');
       document.getElementById('hostHistoryList').classList.toggle('hidden', tab !== 'history');
+      updateQueueActionButtons();
+    }
+
+    function updateQueueActionButtons() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('btnHostClearQueue').classList.toggle('hidden', !(isAdmin && activeQueueTab === 'queue'));
+      document.getElementById('btnHostClearHistory').classList.toggle('hidden', !(isAdmin && activeQueueTab === 'history'));
     }
 
     function renderRoom() {
@@ -1226,6 +1249,7 @@
         : '<div class="empty">ยังไม่มีประวัติเพลงที่เล่นแล้ว</div>';
 
       document.getElementById('hostHistoryList').innerHTML = histHtml;
+      updateQueueActionButtons();
     }
 
     function escapeHtml(s) {
@@ -1282,6 +1306,14 @@
       showToast('ล้างคิวห้อง ' + currentRoom + ' แล้ว');
     }
 
+    async function clearCurrentHistory() {
+      if (!isAdminCheck()) return;
+      if (db) await db.ref(`rooms/${currentRoom}/history`).remove();
+      roomData.history = {};
+      renderRoom();
+      showToast('ล้างประวัติห้อง ' + currentRoom + ' แล้ว');
+    }
+
     function joinRoom() {
       const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
       if (!code) return;
@@ -1316,7 +1348,7 @@
     function applyPermissionsUI() {
       const isAdmin = currentUser && currentUser.role === 'admin';
       document.getElementById('tabAdmin').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnHostClearQueue').classList.toggle('hidden', !isAdmin);
+      updateQueueActionButtons();
       document.getElementById('roomLockBadge').classList.toggle('hidden', globalSettings.allowSubmissions);
 
       if (currentUser) {
