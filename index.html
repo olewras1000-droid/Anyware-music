@@ -34,7 +34,104 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
     }
+    /* พื้นหลังเบลอตามปกเพลง */
+    .bg-artwork {
+      position: fixed;
+      inset: -12%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(70px) saturate(1.25);
+      opacity: 0;
+      transition: opacity 0.6s ease, background-image 0.6s ease;
+      pointer-events: none;
+      z-index: -2;
+    }
+    .bg-artwork.active { opacity: 0.18; }
+
+    /* มาสคอตแมวมุมขวาล่าง */
+    .cat-mascot {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      width: 112px;
+      height: 112px;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.92;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+      transition: transform 0.25s ease;
+    }
+    .cat-mascot svg { width: 100%; height: 100%; }
+    .cat-bob { transform-origin: 50% 85%; }
+    .cat-mascot.playing .cat-bob {
+      animation: catGroove 0.9s ease-in-out infinite;
+    }
+    @keyframes catGroove {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-3deg); }
+      75% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .cat-sleep-z { opacity: 0.85; }
+    .cat-mascot.playing .cat-sleep-z { display: none; }
+    .cat-note { display: none; }
+    .cat-mascot.playing .cat-note { display: block; animation: noteFloat 1.6s ease-in-out infinite; }
+    @keyframes noteFloat {
+      0% { transform: translateY(4px); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(-14px); opacity: 0; }
+    }
+
+    /* แถบคลื่นเสียง (Equalizer) */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .eq-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: 0.35;
+    }
+    .eq-bars.playing span {
+      opacity: 1;
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+    .eq-bars.playing span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* รีแอคชันลอยขึ้นจอ */
+    .reaction-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 150;
+      overflow: hidden;
+    }
+    .floating-emoji {
+      position: absolute;
+      bottom: 24px;
+      font-size: 28px;
+      animation: floatUp 1.9s ease-out forwards;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      20% { opacity: 1; transform: translateY(-30px) scale(1.1); }
+      100% { transform: translateY(-280px) scale(1.25); opacity: 0; }
+    }
+
     button, input, textarea, select { font-family: inherit; }
     .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
 
@@ -256,9 +353,48 @@
     .toast.show { display: block; }
     .hidden { display: none !important; }
     .diag-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .sub-tab {
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .sub-tab.active { background: var(--surface-2); color: var(--accent); border-color: var(--primary); }
   </style>
 </head>
 <body>
+  <div class="bg-artwork" id="bgArtwork"></div>
+  <div class="reaction-layer" id="reactionLayer"></div>
+
+  <!-- มาสคอตแมวมุมขวาล่าง -->
+  <div class="cat-mascot" id="catMascot" aria-hidden="true">
+    <svg viewBox="0 0 120 120" fill="none">
+      <g class="cat-note">
+        <text x="86" y="26" fill="#fb923c" font-size="18" font-weight="700">♪</text>
+      </g>
+      <g class="cat-sleep-z">
+        <text x="84" y="28" fill="#fdba74" font-size="14" font-weight="700">z</text>
+        <text x="95" y="18" fill="#fdba74" font-size="11" font-weight="700">z</text>
+      </g>
+      <g class="cat-bob">
+        <!-- หูฟัง -->
+        <path d="M24 62 C24 26, 96 26, 96 62" stroke="#f97316" stroke-width="7" stroke-linecap="round"/>
+        <rect x="16" y="54" width="14" height="24" rx="7" fill="#ea580c"/>
+        <rect x="90" y="54" width="14" height="24" rx="7" fill="#ea580c"/>
+        <!-- หูแมว -->
+        <path d="M34 52 L28 28 L52 42 Z" fill="#2b201a" stroke="#fb923c" stroke-width="2"/>
+        <path d="M86 52 L92 28 L68 42 Z" fill="#2b201a" stroke="#fb923c" stroke-width="2"/>
+        <!-- หน้าแมว -->
+        <ellipse cx="60" cy="68" rx="31" ry="26" fill="#2b201a" stroke="#fb923c" stroke-width="2"/>
+        <!-- ตา -->
+        <circle cx="48" cy="66" r="3.5" fill="#faf6f3"/>
+        <circle cx="72" cy="66" r="3.5" fill="#faf6f3"/>
+        <!-- จมูกและปาก -->
+        <polygon points="60,71 56,75 64,75" fill="#fb923c"/>
+        <path d="M55 78 Q60 82 65 78" stroke="#faf6f3" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
   <!-- LOGIN / REGISTER GATE (ALWAYS FIRST BEFORE MAIN APP) -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
@@ -349,6 +485,9 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <span id="roomLockBadge" class="role-pill hidden" style="background:rgba(239,68,68,.2);color:#fca5a5">🔒 ปิดรับเพลงชั่วคราว</span>
+        <button class="btn btn-sm" onclick="sendReaction('👍')">👍</button>
+        <button class="btn btn-sm" onclick="sendReaction('🔥')">🔥</button>
+        <button class="btn btn-sm" onclick="sendReaction('❤️')">❤️</button>
         <button class="btn btn-sm" onclick="copyShareLink()">คัดลอกลิงก์ห้อง</button>
       </div>
     </div>
@@ -368,7 +507,12 @@
               </div>
             </div>
           </div>
-          <div style="font-size:12px;color:var(--accent);font-weight:600">กำลังเล่น</div>
+          <div style="font-size:12px;color:var(--accent);font-weight:600">
+            กำลังเล่น
+            <span class="eq-bars" id="eqBars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </div>
           <div class="now-title" id="nowTitle">ยังไม่มีเพลงในคิว</div>
           <div class="now-meta" id="nowMeta">วางลิงก์ YouTube ด้านขวาเพื่อเพิ่มเพลงเข้าคิว</div>
           <div class="host-controls">
@@ -385,11 +529,23 @@
 
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div class="queue-header" style="margin-bottom:0">
-            <div style="font-weight:700">คิวเพลงถัดไป <span class="count-badge" id="hostQueueCount">0</span></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <div class="sub-tabs" style="margin-bottom:0">
+                <button class="sub-tab active" id="subTabQueue" onclick="switchQueueTab('queue')">
+                  คิวเพลง <span class="count-badge" id="hostQueueCount">0</span>
+                </button>
+                <button class="sub-tab" id="subTabHistory" onclick="switchQueueTab('history')">
+                  ประวัติ <span class="count-badge" id="hostHistoryCount">0</span>
+                </button>
+              </div>
+            </div>
             <button class="btn btn-danger btn-sm hidden" id="btnHostClearQueue" onclick="clearCurrentQueue()">ล้างคิว</button>
           </div>
           <div class="queue-list" id="hostQueueList">
             <div class="empty">คิวว่างอยู่ วางลิงก์ YouTube ด้านล่างเพื่อเพิ่มเพลงได้เลย</div>
+          </div>
+          <div class="queue-list hidden" id="hostHistoryList">
+            <div class="empty">ยังไม่มีประวัติเพลงที่เล่นแล้ว</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:auto">
             <input type="text" id="hostQuickUrl" placeholder="วางลิงก์ YouTube เพื่อเพิ่มเพลง..." style="flex:1" />
@@ -526,14 +682,11 @@
     let currentUser = null;
     try { currentUser = JSON.parse(sessionStorage.getItem('anyware_session_user') || 'null'); } catch (e) {}
     let globalSettings = { allowSubmissions: true, announcement: '' };
-    let roomData = { current: null, queue: {} };
+    let roomData = { current: null, queue: {}, history: {} };
     let ytPlayer = null;
     let lastPlayedVideoId = null;
-    let currentLoadedVideoId = null;
-    let hasPlayedCurrentVideo = false;
-    let isAdvancingQueue = false;
-    let userRoleRef = null;
     let gateTab = 'login';
+    let activeQueueTab = 'queue';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -625,25 +778,6 @@
       }
     }
 
-    function subscribeCurrentUserRole() {
-      if (userRoleRef) { userRoleRef.off(); userRoleRef = null; }
-      if (!db || !currentUser || !currentUser.username) return;
-      userRoleRef = db.ref('users/' + currentUser.username);
-      userRoleRef.on('value', snap => {
-        const u = snap.val();
-        if (!u || !currentUser) return;
-        const nextRole = u.role || 'user';
-        const nextName = u.displayName || currentUser.displayName;
-        if (currentUser.role !== nextRole || currentUser.displayName !== nextName) {
-          currentUser = { ...currentUser, role: nextRole, displayName: nextName };
-          sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
-          if (nextRole !== 'admin' && currentMode === 'admin') switchMode('host');
-          applyPermissionsUI();
-          if (currentMode === 'admin') loadAdminDashboard();
-        }
-      });
-    }
-
     function subscribeGlobalSettings() {
       if (!db) return;
       db.ref('settings').on('value', snap => {
@@ -668,7 +802,7 @@
       if (!db) return;
       db.ref('rooms/' + currentRoom).off();
       db.ref('rooms/' + currentRoom).on('value', snap => {
-        roomData = snap.val() || { current: null, queue: {} };
+        roomData = snap.val() || { current: null, queue: {}, history: {} };
         renderRoom();
       });
     }
@@ -713,10 +847,14 @@
         await ensureSeedAccounts();
         subscribeGlobalSettings();
         subscribeRoom(currentRoom);
-        if (currentUser) subscribeCurrentUserRole();
       } catch (err) {
         setConnStatus(false, 'เชื่อมต่อ Firebase ล้มเหลว', err.message);
       }
+    }
+
+    function setPlayingVisuals(isPlaying) {
+      document.getElementById('catMascot').classList.toggle('playing', !!isPlaying);
+      document.getElementById('eqBars').classList.toggle('playing', !!isPlaying);
     }
 
     function initYouTube() {
@@ -727,26 +865,25 @@
             playerVars: { autoplay: 1, rel: 0 },
             events: {
               onReady: () => {
-                const cur = roomData && roomData.current;
-                if (cur && cur.videoId) {
-                  currentLoadedVideoId = cur.videoId;
-                  lastPlayedVideoId = cur.videoId;
-                  hasPlayedCurrentVideo = false;
-                  ytPlayer.loadVideoById(cur.videoId);
+                if (roomData && roomData.current && roomData.current.videoId) {
+                  lastPlayedVideoId = roomData.current.videoId;
+                  ytPlayer.loadVideoById(roomData.current.videoId);
                 }
               },
               onStateChange: e => {
                 if (e.data === YT.PlayerState.PLAYING) {
-                  hasPlayedCurrentVideo = true;
                   document.getElementById('playerErrorOverlay').classList.remove('show');
+                  setPlayingVisuals(true);
+                } else if (e.data === YT.PlayerState.PAUSED) {
+                  setPlayingVisuals(false);
                 }
-                if (e.data === YT.PlayerState.ENDED && hasPlayedCurrentVideo && !isAdvancingQueue) {
-                  hasPlayedCurrentVideo = false;
+                if (e.data === YT.PlayerState.ENDED) {
+                  setPlayingVisuals(false);
                   playNext();
                 }
               },
               onError: () => {
-                hasPlayedCurrentVideo = false;
+                setPlayingVisuals(false);
                 handlePlayerError();
               }
             }
@@ -782,7 +919,6 @@
       document.getElementById('authGate').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       applyPermissionsUI();
-      subscribeCurrentUserRole();
       showToast('ยินดีต้อนรับ ' + userObj.displayName);
     }
 
@@ -798,24 +934,12 @@
 
       const seedMatch = SEED_ACCOUNTS.find(a => a.email.toLowerCase() === rawUser);
       if (seedMatch && password === seedMatch.password) {
-        let role = seedMatch.role;
-        let finalDisplay = seedMatch.displayName;
-        if (db) {
-          await ensureSeedAccounts();
-          try {
-            const snap = await db.ref('users/' + userKey).once('value');
-            if (snap.exists()) {
-              const u = snap.val();
-              role = u.role || role;
-              finalDisplay = u.displayName || finalDisplay;
-            }
-          } catch (e) {}
-        }
+        if (db) await ensureSeedAccounts();
         completeLogin({
           username: userKey,
           email: seedMatch.email.toLowerCase(),
-          displayName: finalDisplay,
-          role
+          displayName: seedMatch.displayName,
+          role: seedMatch.role
         });
         return;
       }
@@ -853,10 +977,10 @@
     }
 
     function logout() {
-      if (userRoleRef) { userRoleRef.off(); userRoleRef = null; }
       currentUser = null;
       sessionStorage.removeItem('anyware_session_user');
       currentMode = 'host';
+      setPlayingVisuals(false);
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('authGate').classList.remove('hidden');
       document.getElementById('gatePassword').value = '';
@@ -881,11 +1005,9 @@
       return 'YouTube Video (' + videoId + ')';
     }
 
-    async function submitSong() {
+    async function addSongByVideoId(id) {
       const isAdmin = currentUser && currentUser.role === 'admin';
       if (!globalSettings.allowSubmissions && !isAdmin) return showToast('แอดมินปิดรับส่งเพลงชั่วคราว');
-      const urlInput = document.getElementById('hostQuickUrl');
-      const id = extractVideoId(urlInput.value.trim());
       if (!id) return showToast('กรุณาวางลิงก์ YouTube ให้ถูกต้อง');
 
       const by = currentUser ? currentUser.displayName : 'User';
@@ -908,10 +1030,52 @@
           }
           renderRoom();
         }
-        urlInput.value = '';
         showToast('เพิ่มเพลงเข้าคิวเรียบร้อยแล้ว!');
       } catch (err) {
         showToast('ส่งเพลงไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    async function submitSong() {
+      const urlInput = document.getElementById('hostQuickUrl');
+      const id = extractVideoId(urlInput.value.trim());
+      if (!id) return showToast('กรุณาวางลิงก์ YouTube ให้ถูกต้อง');
+      await addSongByVideoId(id);
+      urlInput.value = '';
+    }
+
+    function pushHistory(song) {
+      if (!song || !song.videoId) return;
+      const entry = {
+        videoId: song.videoId,
+        title: song.title || song.videoId,
+        by: song.by || 'User',
+        thumb: song.thumb || `https://img.youtube.com/vi/${song.videoId}/hqdefault.jpg`,
+        playedAt: Date.now()
+      };
+      if (db) {
+        db.ref(`rooms/${currentRoom}/history`).push(entry).catch(() => {});
+      } else {
+        roomData.history = roomData.history || {};
+        roomData.history['h_' + Date.now()] = entry;
+      }
+    }
+
+    function switchQueueTab(tab) {
+      activeQueueTab = tab;
+      document.getElementById('subTabQueue').classList.toggle('active', tab === 'queue');
+      document.getElementById('subTabHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('hostQueueList').classList.toggle('hidden', tab !== 'queue');
+      document.getElementById('hostHistoryList').classList.toggle('hidden', tab !== 'history');
+    }
+
+    function updateBackgroundArtwork(cur) {
+      const bg = document.getElementById('bgArtwork');
+      if (cur && cur.videoId) {
+        bg.style.backgroundImage = `url("https://img.youtube.com/vi/${cur.videoId}/hqdefault.jpg")`;
+        bg.classList.add('active');
+      } else {
+        bg.classList.remove('active');
       }
     }
 
@@ -921,13 +1085,13 @@
       document.getElementById('nowTitle').textContent = cur ? cur.title : 'ยังไม่มีเพลงในคิว';
       document.getElementById('nowMeta').textContent = cur ? `ขอโดย ${cur.by}` : 'วางลิงก์ YouTube ด้านขวาเพื่อเพิ่มเพลงเข้าคิว';
       document.getElementById('playerErrorOverlay').classList.remove('show');
+      updateBackgroundArtwork(cur);
 
-      if (cur && cur.videoId && cur.videoId !== currentLoadedVideoId && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-        currentLoadedVideoId = cur.videoId;
+      if (cur && cur.videoId && cur.videoId !== lastPlayedVideoId && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         lastPlayedVideoId = cur.videoId;
-        hasPlayedCurrentVideo = false;
         ytPlayer.loadVideoById(cur.videoId);
       }
+      if (!cur) setPlayingVisuals(false);
 
       const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
       document.getElementById('hostQueueCount').textContent = items.length;
@@ -946,10 +1110,40 @@
         : '<div class="empty">คิวว่างอยู่ วางลิงก์ YouTube ด้านล่างเพื่อเพิ่มเพลงได้เลย</div>';
 
       document.getElementById('hostQueueList').innerHTML = html;
+
+      const histItems = Object.values(roomData.history || {})
+        .sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0))
+        .slice(0, 20);
+      document.getElementById('hostHistoryCount').textContent = histItems.length;
+
+      const histHtml = histItems.length
+        ? histItems.map(s => `
+          <div class="queue-item">
+            <img src="${s.thumb || `https://img.youtube.com/vi/${s.videoId}/hqdefault.jpg`}" alt="" />
+            <div class="queue-info">
+              <div class="queue-title">${escapeHtml(s.title)}</div>
+              <div class="queue-by">ขอโดย ${escapeHtml(s.by)}</div>
+            </div>
+            <button class="btn btn-sm" onclick="addSongByVideoId('${s.videoId}')">เปิดซ้ำ</button>
+          </div>
+        `).join('')
+        : '<div class="empty">ยังไม่มีประวัติเพลงที่เล่นแล้ว</div>';
+
+      document.getElementById('hostHistoryList').innerHTML = histHtml;
     }
 
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function sendReaction(emoji) {
+      const layer = document.getElementById('reactionLayer');
+      const el = document.createElement('div');
+      el.className = 'floating-emoji';
+      el.textContent = emoji;
+      el.style.left = (15 + Math.random() * 70) + '%';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
     }
 
     function togglePlay() {
@@ -963,41 +1157,26 @@
     }
 
     async function playNext() {
-      if (isAdvancingQueue) return;
-      isAdvancingQueue = true;
-      try {
-        hasPlayedCurrentVideo = false;
-        if (db) {
-          const roomRef = db.ref(`rooms/${currentRoom}`);
-          await roomRef.transaction(currentData => {
-            if (!currentData) return currentData;
-            const queueObj = currentData.queue || {};
-            const items = Object.entries(queueObj).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-            if (!items.length) {
-              currentData.current = null;
-              return currentData;
-            }
-            const [nextKey, nextSong] = items[0];
-            currentData.current = nextSong;
-            delete currentData.queue[nextKey];
-            return currentData;
-          });
-        } else {
-          const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-          if (!items.length) {
-            roomData.current = null;
-            lastPlayedVideoId = null;
-            currentLoadedVideoId = null;
-            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
-          } else {
-            const [key, nextSong] = items[0];
-            roomData.current = nextSong;
-            delete roomData.queue[key];
-          }
-          renderRoom();
-        }
-      } finally {
-        setTimeout(() => { isAdvancingQueue = false; }, 600);
+      if (roomData.current) pushHistory(roomData.current);
+
+      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      if (!items.length) {
+        if (db) await db.ref(`rooms/${currentRoom}/current`).remove();
+        roomData.current = null;
+        lastPlayedVideoId = null;
+        setPlayingVisuals(false);
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        renderRoom();
+        return;
+      }
+      const [key, nextSong] = items[0];
+      if (db) {
+        await db.ref(`rooms/${currentRoom}/current`).set(nextSong);
+        await db.ref(`rooms/${currentRoom}/queue/${key}`).remove();
+      } else {
+        roomData.current = nextSong;
+        delete roomData.queue[key];
+        renderRoom();
       }
     }
 
@@ -1020,8 +1199,6 @@
     function joinRoom() {
       const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
       if (!code) return;
-      currentLoadedVideoId = null;
-      hasPlayedCurrentVideo = false;
       subscribeRoom(code);
       showToast('เข้าห้อง ' + code);
     }
@@ -1030,8 +1207,6 @@
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
       for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      currentLoadedVideoId = null;
-      hasPlayedCurrentVideo = false;
       subscribeRoom(code);
     }
 
@@ -1153,13 +1328,7 @@
       if (!isAdminCheck()) return;
       const nextRole = currentRole === 'admin' ? 'user' : 'admin';
       await db.ref('users/' + username + '/role').set(nextRole);
-      if (currentUser && currentUser.username === username) {
-        currentUser = { ...currentUser, role: nextRole };
-        sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
-        if (nextRole !== 'admin' && currentMode === 'admin') switchMode('host');
-        applyPermissionsUI();
-      }
-      if (currentMode === 'admin') loadAdminDashboard();
+      loadAdminDashboard();
       showToast(`เปลี่ยนสิทธิ์ ${username} เป็น ${nextRole}`);
     }
 
@@ -1190,6 +1359,16 @@
       localStorage.removeItem('anyware_firebase_config');
       location.reload();
     }
+
+    // รองรับปุ่ม Enter
+    ['gateUsername', 'gateDisplay', 'gatePassword'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitGateAuth();
+      });
+    });
+    document.getElementById('hostQuickUrl').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitSong();
+    });
 
     if (currentUser) {
       document.getElementById('authGate').classList.add('hidden');
