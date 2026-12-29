@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anyware Communication Music — Demo (Unlimited Queue)</title>
+  <title>Anyware Communication Music — เข้าสู่ระบบ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,34 +34,91 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      transition: background 0.35s ease;
-    }
-    body.party-mode {
-      animation: partyGlow 4s ease-in-out infinite alternate;
-    }
-    @keyframes partyGlow {
-      0% {
-        background:
-          radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.35), transparent 45%),
-          radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.25), transparent 40%),
-          #0f0b09;
-      }
-      50% {
-        background:
-          radial-gradient(circle at 80% 10%, rgba(251, 146, 60, 0.35), transparent 45%),
-          radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.25), transparent 45%),
-          #120c0a;
-      }
-      100% {
-        background:
-          radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.38), transparent 50%),
-          radial-gradient(circle at 70% 85%, rgba(34, 197, 94, 0.2), transparent 45%),
-          #0f0b09;
-      }
     }
     button, input, textarea, select { font-family: inherit; }
     .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
 
+    /* Login Gate */
+    .auth-gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      color: #1c1917;
+      padding: 10px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      border: 2px solid rgba(249, 115, 22, 0.35);
+    }
+    .dot-logo {
+      display: grid;
+      grid-template-columns: repeat(5, 6px);
+      gap: 3px;
+      padding: 2px;
+    }
+    .dot-logo span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f97316;
+      opacity: 0.9;
+    }
+    .dot-logo span.dim { opacity: 0.25; }
+    .brand-lockup-text { line-height: 1.05; }
+    .brand-lockup-text strong { font-size: 18px; font-weight: 700; display: block; }
+    .brand-lockup-text small { font-size: 11px; color: #57534e; font-weight: 600; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+    }
+    .seed-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px dashed rgba(251, 146, 60, 0.45);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .seed-box code { color: #fdba74; }
+
+    /* Main App Header */
     header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; padding: 12px 16px; background: var(--surface);
@@ -76,7 +133,8 @@
     }
     .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
     .status-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.online { background: #22c55e; }
     .mode-switch {
       display: flex; background: var(--bg); padding: 4px; border-radius: 999px;
       border: 1px solid var(--border); gap: 4px;
@@ -96,120 +154,99 @@
     .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border-color: transparent; font-weight: 600; }
     .btn-primary:hover { filter: brightness(1.06); }
     .btn-admin { background: var(--admin); color: #fff; border-color: transparent; font-weight: 600; }
+    .btn-admin:hover { background: var(--admin-hover); }
     .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-    .btn.is-active { border-color: var(--primary); color: var(--accent); background: rgba(249, 115, 22, 0.16); }
-
+    .user-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
+    }
+    .role-pill { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .role-admin { background: rgba(249, 115, 22, 0.26); color: #fdba74; }
+    .role-user { background: rgba(251, 146, 60, 0.16); color: #fed7aa; }
     .room-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; padding: 12px 16px; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
     }
     .room-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="email"], textarea, select {
       background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;
+      border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; width: 100%;
     }
-    input:focus, select:focus { border-color: var(--primary); }
-    .room-code {
-      font-weight: 700; letter-spacing: 1px; color: var(--accent);
-      background: var(--bg); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 10px;
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    .room-input {
+      width: 124px !important; text-align: center; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--accent);
     }
     .announcement {
-      padding: 10px 16px; background: rgba(249, 115, 22, 0.15);
+      display: none; padding: 10px 16px; background: rgba(249, 115, 22, 0.15);
       border: 1px solid rgba(249, 115, 22, 0.45); border-radius: 12px;
       margin-bottom: 16px; font-size: 13px; color: #ffedd5;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
+    .announcement.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-    .host-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    .host-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
     @media (max-width: 860px) { .host-grid { grid-template-columns: 1fr; } }
-
-    .now-cover {
+    .player-wrap {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
-      border-radius: 12px; overflow: hidden; margin-bottom: 14px;
-      background: linear-gradient(135deg, #2b1d16, #140f0c);
-      display: flex; align-items: flex-end; padding: 16px;
-      border: 1px solid var(--border);
+      background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 14px;
     }
-    .now-cover-badge {
-      position: absolute; top: 12px; left: 12px;
-      background: rgba(15, 11, 9, 0.78); border: 1px solid rgba(249, 115, 22, 0.45);
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #fdba74; font-weight: 600;
+    .player-wrap iframe, #yt-player { width: 100%; height: 100%; border: 0; }
+    .error-overlay {
+      position: absolute; inset: 0; background: rgba(15, 11, 9, 0.92);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; gap: 10px;
     }
-    .eq-bars { display: flex; gap: 4px; align-items: flex-end; height: 22px; margin-left: auto; }
-    .eq-bars span { width: 4px; border-radius: 2px; background: var(--accent); animation: eq 0.9s ease-in-out infinite; }
-    .eq-bars.paused span { animation: none; height: 5px !important; opacity: 0.4; }
-    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
-    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
-    .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
-    @keyframes eq {
-      0%, 100% { height: 6px; }
-      50% { height: 22px; }
-    }
-
-    .now-title { font-size: 20px; font-weight: 700; margin: 4px 0; }
+    .error-overlay.show { display: flex; }
+    .now-title { font-size: 18px; font-weight: 700; margin: 4px 0; }
     .now-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .progress-wrap { margin-bottom: 12px; }
-    .progress-wrap input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
-    .time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
     .host-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-
-    .queue-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .queue-tab {
-      flex: 1; border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-      padding: 7px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+    .queue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .count-badge {
+      display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px;
+      border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--accent); margin-left: 6px;
     }
-    .queue-tab.active { background: var(--surface-2); color: var(--accent); border-color: var(--primary); }
-    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
     .queue-item {
       display: flex; align-items: center; gap: 10px; padding: 10px;
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
     }
-    .queue-order {
-      width: 24px; height: 24px; border-radius: 8px; background: var(--bg);
-      display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0;
-    }
+    .queue-item img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #000; }
     .queue-info { flex: 1; min-width: 0; }
     .queue-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .queue-by { font-size: 12px; color: var(--muted); }
-    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 12px; }
-
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 12px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
     .stat-label { font-size: 12px; color: var(--muted); }
     .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--accent); }
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px;
-    }
-    .switch-row:last-child { border-bottom: 0; }
+    .admin-section { margin-bottom: 16px; }
+    .admin-section h3 { margin: 0 0 12px; font-size: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; font-size: 12px; }
-    .role-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .role-admin { background: rgba(249, 115, 22, 0.26); color: #fdba74; }
-    .role-user { background: rgba(251, 146, 60, 0.16); color: #fed7aa; }
-
-    .mobile-mock {
-      max-width: 420px; margin: 0 auto; background: var(--surface);
-      border: 2px solid var(--border); border-radius: 26px; padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    .table-wrap { overflow-x: auto; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
     }
+    .switch-row:last-child { border-bottom: 0; }
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 360px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center;
+      width: 100%; max-width: 480px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
     }
-    .qr-box {
-      width: 180px; height: 180px; margin: 12px auto; padding: 12px;
-      background: #fff; border-radius: 12px; display: grid; place-items: center;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #241b16; color: var(--text); border: 1px solid var(--primary);
@@ -218,47 +255,101 @@
     }
     .toast.show { display: block; }
     .hidden { display: none !important; }
+    .diag-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- LOGIN / REGISTER GATE (ALWAYS FIRST BEFORE MAIN APP) -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="dot-logo" aria-hidden="true">
+          <span class="dim"></span><span></span><span></span><span class="dim"></span><span class="dim"></span>
+          <span></span><span></span><span></span><span></span><span class="dim"></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span class="dim"></span><span></span><span></span><span></span><span class="dim"></span>
+        </div>
+        <div class="brand-lockup-text">
+          <strong>Anyware</strong>
+          <small>Communication • Music</small>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="gateTabLogin" onclick="setGateTab('login')">เข้าสู่ระบบ</button>
+        <button class="auth-tab" id="gateTabRegister" onclick="setGateTab('register')">สมัครสมาชิก</button>
+      </div>
+
+      <div class="field">
+        <label>อีเมล หรือ ชื่อผู้ใช้</label>
+        <input type="text" id="gateUsername" placeholder="เช่น Sirinan@anyware.co.th" autocomplete="username" />
+      </div>
+
+      <div class="field hidden" id="gateDisplayWrap">
+        <label>ชื่อที่แสดง</label>
+        <input type="text" id="gateDisplay" placeholder="เช่น Sirinan" />
+      </div>
+
+      <div class="field">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="gatePassword" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" />
+      </div>
+
+      <button class="btn btn-primary" id="gateSubmitBtn" style="width:100%;padding:11px;font-size:15px" onclick="submitGateAuth()">
+        เข้าสู่ระบบ
+      </button>
+
+      <div class="seed-box">
+        <div>สถานะระบบ: <span id="gateConnText">กำลังตรวจสอบ Firebase...</span></div>
+        <div style="margin-top:4px">บัญชีพนักงาน (User): <code>@anyware.co.th</code> • ใช้รหัสผ่านตามชื่อบัญชีของแต่ละคน</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP (HIDDEN UNTIL LOGGED IN) -->
+  <div class="container hidden" id="mainApp">
     <header>
       <div class="brand">
         <div class="brand-icon">♪</div>
         <div>
-          <h1>Anyware music (Demo)</h1>
+          <h1>Anyware music</h1>
           <div class="status-line">
-            <span class="dot"></span>
-            <span>โหมดตัวอย่าง • เล่นตามคิว (ไม่จำกัดจำนวนเพลง)</span>
+            <span class="dot" id="connDot"></span>
+            <span id="connText">กำลังเชื่อมต่อ...</span>
           </div>
         </div>
       </div>
 
       <div class="mode-switch">
         <button class="mode-btn active" id="tabHost" onclick="switchMode('host')">Host (จอหลัก)</button>
-        <button class="mode-btn admin-tab" id="tabAdmin" onclick="switchMode('admin')">Admin (ผู้ดูแล)</button>
-        <button class="mode-btn" id="tabUser" onclick="switchMode('user')">สมาชิก (มือถือ)</button>
+        <button class="mode-btn admin-tab hidden" id="tabAdmin" onclick="switchMode('admin')">Admin (ผู้ดูแล)</button>
       </div>
 
       <div class="header-actions">
-        <button class="btn btn-sm" id="btnParty" onclick="togglePartyMode()">✨ โหมดปาร์ตี้</button>
-        <button class="btn btn-sm" onclick="openQrModal()">📱 QR เข้าห้อง</button>
+        <span class="user-badge" id="userBadge">
+          <span id="userDisplayName"></span>
+          <span class="role-pill role-user" id="userRolePill">USER</span>
+        </span>
+        <button class="btn" onclick="logout()">ออกจากระบบ</button>
+        <button class="btn" onclick="openFirebaseModal()" title="ตั้งค่า Firebase">☁ Firebase</button>
       </div>
     </header>
 
     <div class="announcement" id="globalAnnouncement">
-      <div><strong>📢 ประกาศจากแอดมิน:</strong> <span id="announcementText">ยินดีต้อนรับสู่ห้องฟังเพลง Anyware — ส่งเพลงเข้าคิวได้ไม่จำกัดเลย</span></div>
-      <button class="btn btn-sm" onclick="this.parentElement.classList.add('hidden')">ปิด</button>
+      <div><strong>📢 ประกาศจากแอดมิน:</strong> <span id="announcementText"></span></div>
+      <button class="btn btn-sm" onclick="this.parentElement.classList.remove('show')">ปิด</button>
     </div>
 
     <div class="room-bar">
       <div class="room-controls">
         <span style="font-size:13px;color:var(--muted)">รหัสห้อง</span>
-        <span class="room-code">6PUTNS</span>
-        <span id="roomLockBadge" class="role-pill hidden" style="background:rgba(239,68,68,.2);color:#fca5a5">🔒 ปิดรับเพลงชั่วคราว</span>
+        <input type="text" id="roomCodeInput" class="room-input" maxlength="10" value="6PUTNS" />
+        <button class="btn" onclick="joinRoom()">เข้าห้อง</button>
+        <button class="btn" onclick="randomRoom()">สุ่มใหม่</button>
       </div>
-      <div style="font-size:12px;color:var(--muted)">
-        ส่งเพลงเข้าคิวได้ไม่จำกัด
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="roomLockBadge" class="role-pill hidden" style="background:rgba(239,68,68,.2);color:#fca5a5">🔒 ปิดรับเพลงชั่วคราว</span>
+        <button class="btn btn-sm" onclick="copyShareLink()">คัดลอกลิงก์ห้อง</button>
       </div>
     </div>
 
@@ -266,55 +357,43 @@
     <section id="viewHost">
       <div class="host-grid">
         <div class="card">
-          <div class="now-cover">
-            <div class="now-cover-badge" id="nowStatusBadge">กำลังเล่น</div>
-            <div style="width:100%;display:flex;align-items:flex-end;gap:12px">
-              <div>
-                <div style="font-size:12px;color:#fdba74;font-weight:600">NOW PLAYING</div>
-                <div class="now-title" id="nowTitle">-</div>
-                <div class="now-meta" id="nowMeta" style="margin-bottom:0">-</div>
-              </div>
-              <div class="eq-bars" id="eqBars">
-                <span></span><span></span><span></span><span></span>
+          <div class="player-wrap">
+            <div id="yt-player"></div>
+            <div class="error-overlay" id="playerErrorOverlay">
+              <div style="font-weight:700;color:#fdba74">เล่นวิดีโอนี้ในหน้าเว็บไม่ได้ (Error 153 / ถูกจำกัดการฝัง)</div>
+              <div style="font-size:12px;color:var(--muted)" id="playerErrorVideoLabel"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                <a class="btn btn-primary btn-sm" id="btnOpenExternalYt" href="#" target="_blank" rel="noopener">เปิดดูบน YouTube</a>
+                <button class="btn btn-sm" onclick="playNext()">ข้ามไปเพลงถัดไป ⏭</button>
               </div>
             </div>
           </div>
-
-          <div class="progress-wrap">
-            <input type="range" id="progressBar" min="0" max="240" value="42" oninput="seekTo(this.value)" />
-            <div class="time-row">
-              <span id="timeCurrent">0:42</span>
-              <span id="timeTotal">4:00</span>
-            </div>
-          </div>
-
+          <div style="font-size:12px;color:var(--accent);font-weight:600">กำลังเล่น</div>
+          <div class="now-title" id="nowTitle">ยังไม่มีเพลงในคิว</div>
+          <div class="now-meta" id="nowMeta">วางลิงก์ YouTube ด้านขวาเพื่อเพิ่มเพลงเข้าคิว</div>
           <div class="host-controls">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-primary" onclick="togglePlay()" id="btnPlayPause">⏸ พักชั่วคราว</button>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="togglePlay()" id="btnPlayPause">เล่น / หยุด</button>
               <button class="btn" onclick="playNext()">ถัดไป ⏭</button>
-              <button class="btn btn-sm" id="btnShuffle" onclick="toggleShuffle()">🔀 สุ่มคิว</button>
-              <button class="btn btn-sm" id="btnRepeat" onclick="toggleRepeat()">🔁 เล่นซ้ำ</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
               <span style="font-size:13px;color:var(--muted)">🔊</span>
-              <input type="range" min="0" max="100" value="80" style="width:96px;accent-color:var(--primary)" />
+              <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="changeVolume(this.value)" style="width:120px" />
             </div>
           </div>
         </div>
 
-        <div class="card" style="display:flex;flex-direction:column;gap:10px">
-          <div class="queue-tabs">
-            <button class="queue-tab active" id="qTabQueue" onclick="switchQueueTab('queue')">คิวถัดไป (<span id="qCount">0</span>)</button>
-            <button class="queue-tab" id="qTabHistory" onclick="switchQueueTab('history')">ประวัติ (<span id="hCount">0</span>)</button>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="queue-header" style="margin-bottom:0">
+            <div style="font-weight:700">คิวเพลงถัดไป <span class="count-badge" id="hostQueueCount">0</span></div>
+            <button class="btn btn-danger btn-sm hidden" id="btnHostClearQueue" onclick="clearCurrentQueue()">ล้างคิว</button>
           </div>
-
-          <input type="text" id="queueSearch" placeholder="ค้นหาชื่อเพลงหรือผู้ขอ..." oninput="renderQueue()" style="width:100%" />
-
-          <div class="queue-list" id="queueList"></div>
-
+          <div class="queue-list" id="hostQueueList">
+            <div class="empty">คิวว่างอยู่ วางลิงก์ YouTube ด้านล่างเพื่อเพิ่มเพลงได้เลย</div>
+          </div>
           <div style="display:flex;gap:8px;margin-top:auto">
-            <input type="text" id="hostSongInput" placeholder="พิมพ์ชื่อเพลงเพื่อจำลองเพิ่มเข้าคิว..." style="flex:1" />
-            <button class="btn btn-primary" onclick="addSongFrom('host')">+ เพิ่ม</button>
+            <input type="text" id="hostQuickUrl" placeholder="วางลิงก์ YouTube เพื่อเพิ่มเพลง..." style="flex:1" />
+            <button class="btn btn-primary" onclick="submitSong()">+ เพิ่ม</button>
           </div>
         </div>
       </div>
@@ -324,367 +403,801 @@
     <section id="viewAdmin" class="hidden">
       <div class="admin-grid">
         <div class="stat-card">
-          <div class="stat-label">เพลงในคิวปัจจุบัน</div>
+          <div class="stat-label">ห้องทั้งหมดในระบบ</div>
+          <div class="stat-value" id="statRooms">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">เพลงในคิวรวมทุกห้อง</div>
           <div class="stat-value" id="statSongs">0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">เพลงที่เล่นไปแล้ว</div>
-          <div class="stat-value" id="statHistory">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">สมาชิกในห้อง</div>
-          <div class="stat-value" id="statUsers">4</div>
+          <div class="stat-label">สมาชิกที่ลงทะเบียน</div>
+          <div class="stat-value" id="statUsers">0</div>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <h3 style="margin-top:0">⚙️ ตั้งค่าระบบและประกาศ (เฉพาะแอดมิน)</h3>
+      <div class="card admin-section">
+        <h3>⚙️ ตั้งค่าระบบและประกาศ (เฉพาะแอดมิน)</h3>
         <div class="switch-row">
           <div>
             <div style="font-weight:600">เปิดรับเพลงจากสมาชิก (User)</div>
-            <div style="font-size:12px;color:var(--muted)">หากปิด สมาชิกจะส่งเพลงไม่ได้ แต่แอดมินยังเพิ่มได้</div>
+            <div style="font-size:12px;color:var(--muted)">หากปิด สมาชิกทั่วไปจะส่งเพลงไม่ได้ แต่แอดมินยังเพิ่มได้</div>
           </div>
-          <input type="checkbox" id="adminAllowSubmissions" checked onchange="updateSettings()" style="width:20px;height:20px;cursor:pointer" />
+          <input type="checkbox" id="adminAllowSubmissions" checked onchange="saveGlobalSettings()" style="width:20px;height:20px;cursor:pointer" />
         </div>
-        <div style="margin-top:12px">
-          <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">ข้อความประกาศถึงทุกเครื่อง</label>
+        <div class="field" style="margin-top:12px">
+          <label>ข้อความประกาศถึงทุกเครื่อง</label>
           <div style="display:flex;gap:8px">
-            <input type="text" id="adminAnnouncementInput" value="ยินดีต้อนรับสู่ห้องฟังเพลง Anyware — ส่งเพลงเข้าคิวได้ไม่จำกัดเลย" style="flex:1" />
-            <button class="btn btn-admin" onclick="saveAnnouncement()">บันทึกประกาศ</button>
+            <input type="text" id="adminAnnouncementInput" placeholder="เช่น คืนนี้ปิดรับเพลงตอนเที่ยงคืนครับ" style="flex:1" />
+            <button class="btn btn-admin" onclick="saveGlobalSettings()">บันทึกประกาศ</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0">👥 จัดการสมาชิกและสิทธิ์</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>ชื่อ</th>
-              <th>สิทธิ์</th>
-              <th>จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="adminUsersTable"></tbody>
-        </table>
+      <div class="card admin-section">
+        <h3>🏠 จัดการทุกห้องและคิวเพลง</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสห้อง</th>
+                <th>เพลงที่กำลังเล่น</th>
+                <th>จำนวนคิว</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminRoomsTable">
+              <tr><td colspan="4" class="empty">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </section>
 
-    <!-- USER / MOBILE VIEW -->
-    <section id="viewUser" class="hidden">
-      <div class="mobile-mock">
-        <div style="text-align:center;margin-bottom:14px">
-          <div style="font-size:12px;color:var(--accent);font-weight:600">ANYWARE REMOTE</div>
-          <div style="font-size:18px;font-weight:700">ห้อง 6PUTNS</div>
-          <div style="font-size:12px;color:var(--muted)">ตอนนี้เล่น: <span id="mobileNowTitle" style="color:var(--text)">-</span></div>
+      <div class="card admin-section">
+        <h3>👥 จัดการสมาชิกและสิทธิ์ (Admin / User)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>อีเมล / ชื่อผู้ใช้</th>
+                <th>ชื่อที่แสดง</th>
+                <th>สิทธิ์</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable">
+              <tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>
+            </tbody>
+          </table>
         </div>
-
-        <div style="display:flex;gap:8px;margin-bottom:14px">
-          <input type="text" id="userSongInput" placeholder="วางลิงก์หรือพิมพ์ชื่อเพลง..." style="flex:1" />
-          <button class="btn btn-primary" onclick="addSongFrom('user')">ส่งเพลง</button>
-        </div>
-
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--muted)">คิวเพลงถัดไป (เรียงตามลำดับการส่ง)</div>
-        <div id="mobileQueueList" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
     </section>
   </div>
 
-  <!-- QR MODAL -->
-  <div class="modal-backdrop" id="qrModal">
+  <!-- FIREBASE MODAL -->
+  <div class="modal-backdrop" id="firebaseModal">
     <div class="modal">
-      <h3 style="margin:0 0 6px">สแกนเพื่อเข้าห้อง 6PUTNS</h3>
-      <div style="font-size:12px;color:var(--muted)">ตัวอย่าง QR Code สำหรับมือถือสมาชิก</div>
-      <div class="qr-box">
-        <svg viewBox="0 0 100 100" width="150" height="150" aria-label="QR Code">
-          <rect x="4" y="4" width="28" height="28" fill="#1c1917"/><rect x="9" y="9" width="18" height="18" fill="#fff"/><rect x="13" y="13" width="10" height="10" fill="#1c1917"/>
-          <rect x="68" y="4" width="28" height="28" fill="#1c1917"/><rect x="73" y="9" width="18" height="18" fill="#fff"/><rect x="77" y="13" width="10" height="10" fill="#1c1917"/>
-          <rect x="4" y="68" width="28" height="28" fill="#1c1917"/><rect x="9" y="73" width="18" height="18" fill="#fff"/><rect x="13" y="77" width="10" height="10" fill="#1c1917"/>
-          <rect x="40" y="8" width="8" height="8" fill="#1c1917"/><rect x="52" y="16" width="8" height="8" fill="#1c1917"/>
-          <rect x="40" y="36" width="16" height="16" fill="#f97316"/>
-          <rect x="10" y="44" width="10" height="10" fill="#1c1917"/><rect x="64" y="44" width="10" height="10" fill="#1c1917"/>
-          <rect x="42" y="64" width="10" height="10" fill="#1c1917"/><rect x="60" y="64" width="12" height="12" fill="#1c1917"/>
-          <rect x="78" y="76" width="14" height="14" fill="#1c1917"/><rect x="48" y="82" width="10" height="10" fill="#1c1917"/>
-        </svg>
+      <div class="modal-head">
+        <h2>ตั้งค่าออนไลน์ (Firebase)</h2>
+        <button class="btn btn-sm" onclick="closeModal('firebaseModal')">✕</button>
       </div>
-      <button class="btn btn-primary" onclick="closeQrModal()" style="width:100%">ปิด</button>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        ระบบฝังค่าโปรเจกต์ <code>ck25-8d89e</code> ไว้ให้แล้วเพื่อให้ทุกเครื่องออนไลน์อัตโนมัติ
+      </p>
+      <textarea id="firebaseConfigInput" rows="8" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+      <div class="diag-note" id="firebaseDiagText"></div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" onclick="resetFirebaseDefault()">คืนค่าเริ่มต้น</button>
+        <button class="btn" onclick="closeModal('firebaseModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveFirebaseConfig()">บันทึกและเชื่อมต่อ</button>
+      </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    let state = {
-      isPlaying: true,
-      shuffle: false,
-      repeat: false,
-      elapsed: 42,
-      duration: 240,
-      queueTab: 'queue',
-      allowSubmissions: true,
-      current: { id: 1, title: 'Sunset Drive (Lo-Fi Beats)', by: 'Chumpon', duration: 240 },
-      queue: [
-        { id: 2, title: 'คืนนี้มีดาว — Acoustic Cover', by: 'Sirinan', duration: 215 },
-        { id: 3, title: 'City Pop Midnight Mix', by: 'Krittin', duration: 260 },
-        { id: 4, title: 'เพลงชิลๆ คาเฟ่ยามบ่าย', by: 'Chayanon', duration: 198 }
-      ],
-      history: [
-        { id: 100, title: 'Morning Coffee Jazz', by: 'Wannasak', duration: 210 }
-      ],
-      users: [
-        { id: 'chumpon', name: 'Chumpon (Admin)', role: 'admin' },
-        { id: 'sirinan', name: 'Sirinan', role: 'user' },
-        { id: 'krittin', name: 'Krittin', role: 'user' },
-        { id: 'chayanon', name: 'Chayanon', role: 'user' }
-      ]
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCSbfWzfWzqUuUuHeZ2s9lMHLo6CvA98XA",
+      authDomain: "ck25-8d89e.firebaseapp.com",
+      databaseURL: "https://ck25-8d89e-default-rtdb.firebaseio.com",
+      projectId: "ck25-8d89e",
+      storageBucket: "ck25-8d89e.firebasestorage.app",
+      messagingSenderId: "875657963559",
+      appId: "1:875657963559:web:f3c815a1d813cad3750602",
+      measurementId: "G-JEPHD0EQQM"
     };
-    let nextId = 5;
 
-    function fmtTime(sec) {
-      sec = Math.max(0, Math.floor(sec));
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${String(s).padStart(2, '0')}`;
-    }
+    const SEED_ACCOUNTS = [
+      { email: "chumpon@anyware.co.th", displayName: "Chumpon (Admin)", password: "0899778864_Zxcv", role: "admin" },
+      { email: "Sirinan@anyware.co.th", displayName: "Sirinan", password: "Sirinan", role: "user" },
+      { email: "Krittin@anyware.co.th", displayName: "Krittin", password: "Krittin", role: "user" },
+      { email: "Chayanon@anyware.co.th", displayName: "Chayanon", password: "Chayanon", role: "user" },
+      { email: "Wannasak@anyware.co.th", displayName: "Wannasak", password: "Wannasak", role: "user" },
+      { email: "Thunpisit@anyware.co.th", displayName: "Thunpisit", password: "Thunpisit", role: "user" },
+      { email: "Pongsatorn@anyware.co.th", displayName: "Pongsatorn", password: "Pongsatorn", role: "user" }
+    ];
+
+    let db = null;
+    let isOnline = false;
+    let lastConnError = '';
+    let currentRoom = (new URLSearchParams(location.search).get('room') || '6PUTNS').toUpperCase();
+    let currentMode = 'host';
+    let currentUser = null;
+    try { currentUser = JSON.parse(sessionStorage.getItem('anyware_session_user') || 'null'); } catch (e) {}
+    let globalSettings = { allowSubmissions: true, announcement: '' };
+    let roomData = { current: null, queue: {} };
+    let ytPlayer = null;
+    let lastPlayedVideoId = null;
+    let currentLoadedVideoId = null;
+    let hasPlayedCurrentVideo = false;
+    let isAdvancingQueue = false;
+    let userRoleRef = null;
+    let gateTab = 'login';
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setConnStatus(online, text, errMsg) {
+      isOnline = !!online;
+      lastConnError = errMsg || '';
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connText');
+      if (dot) dot.classList.toggle('online', isOnline);
+      if (label) label.textContent = text;
+      const gateText = document.getElementById('gateConnText');
+      if (gateText) gateText.textContent = text;
+    }
+
+    function normalizeUserKey(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    }
+
+    async function hashPassword(pw) {
+      const text = 'anyware_' + pw;
+      try {
+        if (window.crypto && crypto.subtle && window.isSecureContext) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h1 = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) {
+        h1 ^= text.charCodeAt(i);
+        h1 = Math.imul(h1, 0x01000193);
+      }
+      return 'fnv_' + (h1 >>> 0).toString(16);
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === '1') return resolve();
+          existing.addEventListener('load', () => resolve(), { once: true });
+          existing.addEventListener('error', () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src)), { once: true });
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+        s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    function getActiveConfig() {
+      try {
+        const saved = localStorage.getItem('anyware_firebase_config');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    async function ensureSeedAccounts() {
+      if (!db) return;
+      try {
+        for (const acc of SEED_ACCOUNTS) {
+          const key = normalizeUserKey(acc.email);
+          const pwHash = await hashPassword(acc.password);
+          const snap = await db.ref('users/' + key).once('value');
+          if (!snap.exists()) {
+            await db.ref('users/' + key).set({
+              username: key,
+              email: acc.email.toLowerCase(),
+              displayName: acc.displayName,
+              pwHash,
+              role: acc.role,
+              createdAt: Date.now()
+            });
+          } else if (snap.val().pwHash !== pwHash) {
+            await db.ref('users/' + key + '/pwHash').set(pwHash);
+          }
+        }
+      } catch (e) {
+        console.warn('Seed accounts skipped:', e);
+      }
+    }
+
+    function subscribeCurrentUserRole() {
+      if (userRoleRef) { userRoleRef.off(); userRoleRef = null; }
+      if (!db || !currentUser || !currentUser.username) return;
+      userRoleRef = db.ref('users/' + currentUser.username);
+      userRoleRef.on('value', snap => {
+        const u = snap.val();
+        if (!u || !currentUser) return;
+        const nextRole = u.role || 'user';
+        const nextName = u.displayName || currentUser.displayName;
+        if (currentUser.role !== nextRole || currentUser.displayName !== nextName) {
+          currentUser = { ...currentUser, role: nextRole, displayName: nextName };
+          sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
+          if (nextRole !== 'admin' && currentMode === 'admin') switchMode('host');
+          applyPermissionsUI();
+          if (currentMode === 'admin') loadAdminDashboard();
+        }
+      });
+    }
+
+    function subscribeGlobalSettings() {
+      if (!db) return;
+      db.ref('settings').on('value', snap => {
+        const val = snap.val() || {};
+        globalSettings = {
+          allowSubmissions: val.allowSubmissions !== false,
+          announcement: val.announcement || ''
+        };
+        applyPermissionsUI();
+      });
+    }
+
+    function subscribeRoom(code) {
+      currentRoom = (code || '6PUTNS').toUpperCase();
+      document.getElementById('roomCodeInput').value = currentRoom;
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set('room', currentRoom);
+        history.replaceState({}, '', url);
+      } catch (e) {}
+
+      if (!db) return;
+      db.ref('rooms/' + currentRoom).off();
+      db.ref('rooms/' + currentRoom).on('value', snap => {
+        roomData = snap.val() || { current: null, queue: {} };
+        renderRoom();
+      });
+    }
+
+    async function initFirebase() {
+      setConnStatus(false, 'กำลังโหลด Firebase...');
+      const pairs = [
+        [
+          'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+          'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'
+        ],
+        [
+          'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.min.js',
+          'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.min.js'
+        ]
+      ];
+
+      let loaded = false;
+      for (const [appUrl, dbUrl] of pairs) {
+        try {
+          await loadScript(appUrl);
+          await loadScript(dbUrl);
+          loaded = true;
+          break;
+        } catch (e) {
+          lastConnError = e.message;
+        }
+      }
+
+      if (!loaded || typeof firebase === 'undefined') {
+        setConnStatus(false, 'โหมดออฟไลน์ (CDN ถูกบล็อก)', lastConnError);
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(getActiveConfig());
+        db = firebase.database();
+        db.ref('.info/connected').on('value', snap => {
+          if (snap.val()) setConnStatus(true, 'ออนไลน์ (Firebase)');
+          else setConnStatus(false, 'กำลังเชื่อมต่อ Firebase...');
+        });
+        await ensureSeedAccounts();
+        subscribeGlobalSettings();
+        subscribeRoom(currentRoom);
+        if (currentUser) subscribeCurrentUserRole();
+      } catch (err) {
+        setConnStatus(false, 'เชื่อมต่อ Firebase ล้มเหลว', err.message);
+      }
+    }
+
+    function initYouTube() {
+      window.onYouTubeIframeAPIReady = function () {
+        try {
+          ytPlayer = new YT.Player('yt-player', {
+            height: '100%', width: '100%',
+            playerVars: { autoplay: 1, rel: 0 },
+            events: {
+              onReady: () => {
+                const cur = roomData && roomData.current;
+                if (cur && cur.videoId) {
+                  currentLoadedVideoId = cur.videoId;
+                  lastPlayedVideoId = cur.videoId;
+                  hasPlayedCurrentVideo = false;
+                  ytPlayer.loadVideoById(cur.videoId);
+                }
+              },
+              onStateChange: e => {
+                if (e.data === YT.PlayerState.PLAYING) {
+                  hasPlayedCurrentVideo = true;
+                  document.getElementById('playerErrorOverlay').classList.remove('show');
+                }
+                if (e.data === YT.PlayerState.ENDED && hasPlayedCurrentVideo && !isAdvancingQueue) {
+                  hasPlayedCurrentVideo = false;
+                  playNext();
+                }
+              },
+              onError: () => {
+                hasPlayedCurrentVideo = false;
+                handlePlayerError();
+              }
+            }
+          });
+        } catch (e) {}
+      };
+      loadScript('https://www.youtube.com/iframe_api').catch(() => {});
+    }
+
+    function handlePlayerError() {
+      const cur = roomData.current;
+      const overlay = document.getElementById('playerErrorOverlay');
+      const link = document.getElementById('btnOpenExternalYt');
+      const label = document.getElementById('playerErrorVideoLabel');
+      if (cur && cur.videoId) {
+        link.href = `https://www.youtube.com/watch?v=${cur.videoId}`;
+        label.textContent = cur.title || cur.videoId;
+      }
+      overlay.classList.add('show');
+    }
+
+    function setGateTab(tab) {
+      gateTab = tab;
+      document.getElementById('gateTabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('gateTabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('gateDisplayWrap').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('gateSubmitBtn').textContent = tab === 'login' ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+    }
+
+    function completeLogin(userObj) {
+      currentUser = userObj;
+      sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      applyPermissionsUI();
+      subscribeCurrentUserRole();
+      showToast('ยินดีต้อนรับ ' + userObj.displayName);
+    }
+
+    async function submitGateAuth() {
+      const rawUser = document.getElementById('gateUsername').value.trim().toLowerCase();
+      const userKey = normalizeUserKey(rawUser);
+      const displayName = document.getElementById('gateDisplay').value.trim() || rawUser.split('@')[0];
+      const password = document.getElementById('gatePassword').value;
+
+      if (rawUser.length < 3 || password.length < 4) {
+        return showToast('กรอกอีเมล/ชื่อผู้ใช้ และรหัสผ่านให้ครบ');
+      }
+
+      const seedMatch = SEED_ACCOUNTS.find(a => a.email.toLowerCase() === rawUser);
+      if (seedMatch && password === seedMatch.password) {
+        let role = seedMatch.role;
+        let finalDisplay = seedMatch.displayName;
+        if (db) {
+          await ensureSeedAccounts();
+          try {
+            const snap = await db.ref('users/' + userKey).once('value');
+            if (snap.exists()) {
+              const u = snap.val();
+              role = u.role || role;
+              finalDisplay = u.displayName || finalDisplay;
+            }
+          } catch (e) {}
+        }
+        completeLogin({
+          username: userKey,
+          email: seedMatch.email.toLowerCase(),
+          displayName: finalDisplay,
+          role
+        });
+        return;
+      }
+
+      const pwHash = await hashPassword(password);
+
+      if (!db) {
+        if (gateTab === 'register') {
+          completeLogin({ username: userKey, email: rawUser, displayName, role: 'user' });
+        } else {
+          showToast('ยังไม่เชื่อมต่อ Firebase และไม่ตรงกับบัญชีเริ่มต้น');
+        }
+        return;
+      }
+
+      try {
+        if (gateTab === 'register') {
+          const snap = await db.ref('users').once('value');
+          const allUsers = snap.val() || {};
+          if (allUsers[userKey]) return showToast('อีเมลหรือชื่อผู้ใช้นี้มีอยู่แล้ว');
+          const hasAdmin = Object.values(allUsers).some(u => u.role === 'admin');
+          const role = (!hasAdmin && rawUser === 'chumpon@anyware.co.th') ? 'admin' : 'user';
+          const userObj = { username: userKey, email: rawUser, displayName, pwHash, role, createdAt: Date.now() };
+          await db.ref('users/' + userKey).set(userObj);
+          completeLogin({ username: userKey, email: rawUser, displayName, role });
+        } else {
+          const snap = await db.ref('users/' + userKey).once('value');
+          const u = snap.val();
+          if (!u || u.pwHash !== pwHash) return showToast('อีเมล/ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+          completeLogin({ username: u.username, email: u.email || u.username, displayName: u.displayName, role: u.role });
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message);
+      }
+    }
+
+    function logout() {
+      if (userRoleRef) { userRoleRef.off(); userRoleRef = null; }
+      currentUser = null;
+      sessionStorage.removeItem('anyware_session_user');
+      currentMode = 'host';
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('hidden');
+      document.getElementById('gatePassword').value = '';
+      setGateTab('login');
+      showToast('ออกจากระบบแล้ว');
+    }
+
+    function extractVideoId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    async function fetchVideoTitle(videoId) {
+      try {
+        const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+        if (r.ok) {
+          const j = await r.json();
+          return j.title || 'YouTube Video';
+        }
+      } catch (e) {}
+      return 'YouTube Video (' + videoId + ')';
+    }
+
+    async function submitSong() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (!globalSettings.allowSubmissions && !isAdmin) return showToast('แอดมินปิดรับส่งเพลงชั่วคราว');
+      const urlInput = document.getElementById('hostQuickUrl');
+      const id = extractVideoId(urlInput.value.trim());
+      if (!id) return showToast('กรุณาวางลิงก์ YouTube ให้ถูกต้อง');
+
+      const by = currentUser ? currentUser.displayName : 'User';
+      const title = await fetchVideoTitle(id);
+      const song = {
+        videoId: id, title, by,
+        thumb: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (db) {
+          if (!roomData.current) await db.ref(`rooms/${currentRoom}/current`).set(song);
+          else await db.ref(`rooms/${currentRoom}/queue`).push(song);
+        } else {
+          if (!roomData.current) roomData.current = song;
+          else {
+            roomData.queue = roomData.queue || {};
+            roomData.queue['local_' + Date.now()] = song;
+          }
+          renderRoom();
+        }
+        urlInput.value = '';
+        showToast('เพิ่มเพลงเข้าคิวเรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast('ส่งเพลงไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    function renderRoom() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const cur = roomData.current;
+      document.getElementById('nowTitle').textContent = cur ? cur.title : 'ยังไม่มีเพลงในคิว';
+      document.getElementById('nowMeta').textContent = cur ? `ขอโดย ${cur.by}` : 'วางลิงก์ YouTube ด้านขวาเพื่อเพิ่มเพลงเข้าคิว';
+      document.getElementById('playerErrorOverlay').classList.remove('show');
+
+      if (cur && cur.videoId && cur.videoId !== currentLoadedVideoId && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        currentLoadedVideoId = cur.videoId;
+        lastPlayedVideoId = cur.videoId;
+        hasPlayedCurrentVideo = false;
+        ytPlayer.loadVideoById(cur.videoId);
+      }
+
+      const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      document.getElementById('hostQueueCount').textContent = items.length;
+
+      const html = items.length
+        ? items.map(([key, s]) => `
+          <div class="queue-item">
+            <img src="${s.thumb || `https://img.youtube.com/vi/${s.videoId}/hqdefault.jpg`}" alt="" />
+            <div class="queue-info">
+              <div class="queue-title">${escapeHtml(s.title)}</div>
+              <div class="queue-by">ขอโดย ${escapeHtml(s.by)}</div>
+            </div>
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteSong('${currentRoom}','${key}')">ลบ</button>` : ''}
+          </div>
+        `).join('')
+        : '<div class="empty">คิวว่างอยู่ วางลิงก์ YouTube ด้านล่างเพื่อเพิ่มเพลงได้เลย</div>';
+
+      document.getElementById('hostQueueList').innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function togglePlay() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return showToast('เครื่องเล่น YouTube กำลังเตรียมพร้อม');
+      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    }
+
+    function changeVolume(v) {
+      if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(Number(v));
+    }
+
+    async function playNext() {
+      if (isAdvancingQueue) return;
+      isAdvancingQueue = true;
+      try {
+        hasPlayedCurrentVideo = false;
+        if (db) {
+          const roomRef = db.ref(`rooms/${currentRoom}`);
+          await roomRef.transaction(currentData => {
+            if (!currentData) return currentData;
+            const queueObj = currentData.queue || {};
+            const items = Object.entries(queueObj).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+            if (!items.length) {
+              currentData.current = null;
+              return currentData;
+            }
+            const [nextKey, nextSong] = items[0];
+            currentData.current = nextSong;
+            delete currentData.queue[nextKey];
+            return currentData;
+          });
+        } else {
+          const items = Object.entries(roomData.queue || {}).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+          if (!items.length) {
+            roomData.current = null;
+            lastPlayedVideoId = null;
+            currentLoadedVideoId = null;
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+          } else {
+            const [key, nextSong] = items[0];
+            roomData.current = nextSong;
+            delete roomData.queue[key];
+          }
+          renderRoom();
+        }
+      } finally {
+        setTimeout(() => { isAdvancingQueue = false; }, 600);
+      }
+    }
+
+    async function deleteSong(room, key) {
+      if (!isAdminCheck()) return;
+      if (db) await db.ref(`rooms/${room}/queue/${key}`).remove();
+      else if (roomData.queue) delete roomData.queue[key];
+      renderRoom();
+      showToast('ลบเพลงออกจากคิวแล้ว');
+    }
+
+    async function clearCurrentQueue() {
+      if (!isAdminCheck()) return;
+      if (db) await db.ref(`rooms/${currentRoom}/queue`).remove();
+      roomData.queue = {};
+      renderRoom();
+      showToast('ล้างคิวห้อง ' + currentRoom + ' แล้ว');
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+      if (!code) return;
+      currentLoadedVideoId = null;
+      hasPlayedCurrentVideo = false;
+      subscribeRoom(code);
+      showToast('เข้าห้อง ' + code);
+    }
+
+    function randomRoom() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      currentLoadedVideoId = null;
+      hasPlayedCurrentVideo = false;
+      subscribeRoom(code);
+    }
+
+    function copyShareLink() {
+      try {
+        navigator.clipboard.writeText(location.href).then(() => showToast('คัดลอกลิงก์ห้องแล้ว'));
+      } catch (e) { showToast('คัดลอกไม่สำเร็จ กรุณาก๊อปปี้จากช่อง URL'); }
     }
 
     function switchMode(mode) {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (mode === 'admin' && !isAdmin) return showToast('หน้านี้เฉพาะแอดมินเท่านั้น');
+      currentMode = mode;
       document.getElementById('tabHost').classList.toggle('active', mode === 'host');
       document.getElementById('tabAdmin').classList.toggle('active', mode === 'admin');
-      document.getElementById('tabUser').classList.toggle('active', mode === 'user');
       document.getElementById('viewHost').classList.toggle('hidden', mode !== 'host');
       document.getElementById('viewAdmin').classList.toggle('hidden', mode !== 'admin');
-      document.getElementById('viewUser').classList.toggle('hidden', mode !== 'user');
-      renderAll();
+      if (mode === 'admin') loadAdminDashboard();
     }
 
-    function togglePartyMode() {
-      const on = document.body.classList.toggle('party-mode');
-      document.getElementById('btnParty').classList.toggle('is-active', on);
-      showToast(on ? 'เปิดโหมดปาร์ตี้แล้ว' : 'ปิดโหมดปาร์ตี้แล้ว');
-    }
+    function applyPermissionsUI() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('tabAdmin').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnHostClearQueue').classList.toggle('hidden', !isAdmin);
+      document.getElementById('roomLockBadge').classList.toggle('hidden', globalSettings.allowSubmissions);
 
-    function openQrModal() { document.getElementById('qrModal').classList.add('open'); }
-    function closeQrModal() { document.getElementById('qrModal').classList.remove('open'); }
-
-    function togglePlay() {
-      state.isPlaying = !state.isPlaying;
-      document.getElementById('btnPlayPause').textContent = state.isPlaying ? '⏸ พักชั่วคราว' : '▶ เล่นต่อ';
-      document.getElementById('nowStatusBadge').textContent = state.isPlaying ? 'กำลังเล่น' : 'พักชั่วคราว';
-      document.getElementById('eqBars').classList.toggle('paused', !state.isPlaying);
-    }
-
-    function toggleShuffle() {
-      state.shuffle = !state.shuffle;
-      document.getElementById('btnShuffle').classList.toggle('is-active', state.shuffle);
-      showToast(state.shuffle ? 'เปิดสุ่มคิวแล้ว' : 'ปิดสุ่มคิวแล้ว');
-    }
-
-    function toggleRepeat() {
-      state.repeat = !state.repeat;
-      document.getElementById('btnRepeat').classList.toggle('is-active', state.repeat);
-      showToast(state.repeat ? 'เปิดเล่นซ้ำเพลงนี้แล้ว' : 'ปิดเล่นซ้ำแล้ว');
-    }
-
-    function seekTo(val) {
-      state.elapsed = Number(val);
-      document.getElementById('timeCurrent').textContent = fmtTime(state.elapsed);
-    }
-
-    function playNext() {
-      if (state.repeat && state.current) {
-        state.elapsed = 0;
-        showToast('เล่นซ้ำ: ' + state.current.title);
-        renderAll();
-        return;
-      }
-      if (state.current) state.history.unshift(state.current);
-      if (!state.queue.length) {
-        state.current = null;
-        state.elapsed = 0;
-        showToast('หมดคิวเพลงแล้ว');
-        renderAll();
-        return;
-      }
-      let idx = 0;
-      if (state.shuffle) idx = Math.floor(Math.random() * state.queue.length);
-      state.current = state.queue.splice(idx, 1)[0];
-      state.elapsed = 0;
-      state.duration = state.current.duration || 220;
-      renderAll();
-    }
-
-    function addSongFrom(source) {
-      if (source === 'user' && !state.allowSubmissions) {
-        return showToast('แอดมินปิดรับเพลงชั่วคราว');
-      }
-      const input = document.getElementById(source === 'user' ? 'userSongInput' : 'hostSongInput');
-      const title = input.value.trim();
-      if (!title) return showToast('กรุณาพิมพ์ชื่อเพลงก่อน');
-      const sender = source === 'user' ? 'สมาชิกมือถือ' : 'Chumpon';
-      const song = { id: nextId++, title, by: sender, duration: 210 };
-      if (!state.current) state.current = song;
-      else state.queue.push(song);
-      input.value = '';
-      showToast('เพิ่มเข้าคิวแล้ว: ' + title);
-      renderAll();
-    }
-
-    function moveSong(index, dir) {
-      const target = index + dir;
-      if (target < 0 || target >= state.queue.length) return;
-      const tmp = state.queue[index];
-      state.queue[index] = state.queue[target];
-      state.queue[target] = tmp;
-      renderQueue();
-    }
-
-    function deleteSong(id) {
-      state.queue = state.queue.filter(s => s.id !== id);
-      showToast('ลบเพลงออกจากคิวแล้ว');
-      renderAll();
-    }
-
-    function replayHistory(id) {
-      const s = state.history.find(h => h.id === id);
-      if (!s) return;
-      state.queue.push({ ...s, id: nextId++ });
-      showToast('ดึงกลับเข้าคิวแล้ว: ' + s.title);
-      renderAll();
-    }
-
-    function switchQueueTab(tab) {
-      state.queueTab = tab;
-      document.getElementById('qTabQueue').classList.toggle('active', tab === 'queue');
-      document.getElementById('qTabHistory').classList.toggle('active', tab === 'history');
-      renderQueue();
-    }
-
-    function updateSettings() {
-      state.allowSubmissions = document.getElementById('adminAllowSubmissions').checked;
-      document.getElementById('roomLockBadge').classList.toggle('hidden', state.allowSubmissions);
-      showToast('บันทึกการตั้งค่าแล้ว');
-    }
-
-    function saveAnnouncement() {
-      const txt = document.getElementById('adminAnnouncementInput').value.trim();
-      const box = document.getElementById('globalAnnouncement');
-      document.getElementById('announcementText').textContent = txt;
-      box.classList.toggle('hidden', !txt);
-      showToast('อัปเดตประกาศแล้ว');
-    }
-
-    function toggleUserRole(id) {
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      u.role = u.role === 'admin' ? 'user' : 'admin';
-      showToast(`เปลี่ยนสิทธิ์ ${u.name} เป็น ${u.role.toUpperCase()}`);
-      renderAdmin();
-    }
-
-    function renderQueue() {
-      const kw = (document.getElementById('queueSearch').value || '').trim().toLowerCase();
-      document.getElementById('qCount').textContent = state.queue.length;
-      document.getElementById('hCount').textContent = state.history.length;
-      const listEl = document.getElementById('queueList');
-
-      if (state.queueTab === 'history') {
-        const items = state.history.filter(s => !kw || s.title.toLowerCase().includes(kw) || s.by.toLowerCase().includes(kw));
-        listEl.innerHTML = items.length
-          ? items.map(s => `
-            <div class="queue-item">
-              <div class="queue-order">↺</div>
-              <div class="queue-info">
-                <div class="queue-title">${s.title}</div>
-                <div class="queue-by">ขอโดย ${s.by}</div>
-              </div>
-              <button class="btn btn-sm" onclick="replayHistory(${s.id})">เล่นซ้ำ</button>
-            </div>
-          `).join('')
-          : '<div class="empty">ยังไม่มีประวัติเพลง</div>';
-        return;
+      if (currentUser) {
+        document.getElementById('userDisplayName').textContent = currentUser.displayName;
+        const pill = document.getElementById('userRolePill');
+        pill.textContent = isAdmin ? 'ADMIN' : 'USER';
+        pill.className = 'role-pill ' + (isAdmin ? 'role-admin' : 'role-user');
       }
 
-      const items = state.queue
-        .map((s, idx) => ({ s, idx }))
-        .filter(({ s }) => !kw || s.title.toLowerCase().includes(kw) || s.by.toLowerCase().includes(kw));
-
-      listEl.innerHTML = items.length
-        ? items.map(({ s, idx }) => `
-          <div class="queue-item">
-            <div class="queue-order">${idx + 1}</div>
-            <div class="queue-info">
-              <div class="queue-title">${s.title}</div>
-              <div class="queue-by">ขอโดย ${s.by}</div>
-            </div>
-            <div style="display:flex;gap:4px">
-              <button class="btn btn-sm" onclick="moveSong(${idx}, -1)" title="เลื่อนขึ้น">↑</button>
-              <button class="btn btn-sm" onclick="moveSong(${idx}, 1)" title="เลื่อนลง">↓</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteSong(${s.id})">ลบ</button>
-            </div>
-          </div>
-        `).join('')
-        : '<div class="empty">คิวว่างอยู่</div>';
-    }
-
-    function renderAdmin() {
-      document.getElementById('statSongs').textContent = state.queue.length;
-      document.getElementById('statHistory').textContent = state.history.length;
-      document.getElementById('statUsers').textContent = state.users.length;
-      document.getElementById('adminUsersTable').innerHTML = state.users.map(u => `
-        <tr>
-          <td>${u.name}</td>
-          <td><span class="role-pill ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role.toUpperCase()}</span></td>
-          <td><button class="btn btn-sm" onclick="toggleUserRole('${u.id}')">${u.role === 'admin' ? 'ลดเป็น User' : 'ตั้งเป็น Admin'}</button></td>
-        </tr>
-      `).join('');
-    }
-
-    function renderMobile() {
-      document.getElementById('mobileNowTitle').textContent = state.current ? state.current.title : 'ยังไม่มีเพลงเล่น';
-      document.getElementById('mobileQueueList').innerHTML = state.queue.length
-        ? state.queue.map((s, idx) => `
-          <div class="queue-item">
-            <div class="queue-order">${idx + 1}</div>
-            <div class="queue-info">
-              <div class="queue-title">${s.title}</div>
-              <div class="queue-by">ขอโดย ${s.by}</div>
-            </div>
-          </div>
-        `).join('')
-        : '<div class="empty">คิวว่างอยู่ ส่งเพลงได้เลย</div>';
-    }
-
-    function renderAll() {
-      document.getElementById('nowTitle').textContent = state.current ? state.current.title : 'ยังไม่มีเพลงในคิว';
-      document.getElementById('nowMeta').textContent = state.current ? `ขอโดย ${state.current.by}` : 'เพิ่มเพลงเพื่อเริ่มเล่น';
-      document.getElementById('progressBar').max = state.duration;
-      document.getElementById('progressBar').value = state.elapsed;
-      document.getElementById('timeCurrent').textContent = fmtTime(state.elapsed);
-      document.getElementById('timeTotal').textContent = fmtTime(state.duration);
-      renderQueue();
-      renderAdmin();
-      renderMobile();
-    }
-
-    setInterval(() => {
-      if (!state.isPlaying || !state.current) return;
-      state.elapsed += 1;
-      if (state.elapsed >= state.duration) playNext();
-      else {
-        document.getElementById('progressBar').value = state.elapsed;
-        document.getElementById('timeCurrent').textContent = fmtTime(state.elapsed);
+      const ann = document.getElementById('globalAnnouncement');
+      if (globalSettings.announcement) {
+        document.getElementById('announcementText').textContent = globalSettings.announcement;
+        ann.classList.add('show');
+      } else {
+        ann.classList.remove('show');
       }
-    }, 1000);
+      renderRoom();
+    }
 
-    renderAll();
+    function isAdminCheck() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('เฉพาะแอดมินเท่านั้น');
+        return false;
+      }
+      return true;
+    }
+
+    function loadAdminDashboard() {
+      if (!db || !isAdminCheck()) return;
+      document.getElementById('adminAllowSubmissions').checked = globalSettings.allowSubmissions;
+      document.getElementById('adminAnnouncementInput').value = globalSettings.announcement || '';
+
+      db.ref('rooms').once('value', snap => {
+        const rooms = snap.val() || {};
+        const entries = Object.entries(rooms);
+        let totalSongs = 0;
+        const rows = entries.map(([code, r]) => {
+          const qCount = Object.keys(r.queue || {}).length;
+          totalSongs += qCount + (r.current ? 1 : 0);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(code)}</strong></td>
+              <td>${escapeHtml(r.current ? r.current.title : '-')}</td>
+              <td>${qCount}</td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="subscribeRoom('${code}');switchMode('host')">เข้าห้อง</button>
+                <button class="btn btn-danger btn-sm" onclick="adminDeleteRoom('${code}')">ลบห้อง</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        document.getElementById('statRooms').textContent = entries.length;
+        document.getElementById('statSongs').textContent = totalSongs;
+        document.getElementById('adminRoomsTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีห้อง</td></tr>';
+      });
+
+      db.ref('users').once('value', snap => {
+        const users = Object.values(snap.val() || {});
+        document.getElementById('statUsers').textContent = users.length;
+        const rows = users.map(u => `
+          <tr>
+            <td>${escapeHtml(u.email || u.username)}</td>
+            <td>${escapeHtml(u.displayName)}</td>
+            <td><span class="role-pill ${u.role === 'admin' ? 'role-admin' : 'role-user'}">${u.role.toUpperCase()}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="adminToggleRole('${u.username}','${u.role}')">
+                ${u.role === 'admin' ? 'ลดเป็น User' : 'ตั้งเป็น Admin'}
+              </button>
+              ${u.username !== currentUser.username ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${u.username}')">ลบ</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+        document.getElementById('adminUsersTable').innerHTML = rows || '<tr><td colspan="4" class="empty">ยังไม่มีสมาชิก</td></tr>';
+      });
+    }
+
+    async function saveGlobalSettings() {
+      if (!db || !isAdminCheck()) return;
+      const newSettings = {
+        allowSubmissions: document.getElementById('adminAllowSubmissions').checked,
+        announcement: document.getElementById('adminAnnouncementInput').value.trim()
+      };
+      await db.ref('settings').set(newSettings);
+      showToast('บันทึกการตั้งค่าแอดมินแล้ว');
+    }
+
+    async function adminDeleteRoom(code) {
+      if (!isAdminCheck()) return;
+      await db.ref('rooms/' + code).remove();
+      loadAdminDashboard();
+      showToast('ลบห้อง ' + code + ' แล้ว');
+    }
+
+    async function adminToggleRole(username, currentRole) {
+      if (!isAdminCheck()) return;
+      const nextRole = currentRole === 'admin' ? 'user' : 'admin';
+      await db.ref('users/' + username + '/role').set(nextRole);
+      if (currentUser && currentUser.username === username) {
+        currentUser = { ...currentUser, role: nextRole };
+        sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
+        if (nextRole !== 'admin' && currentMode === 'admin') switchMode('host');
+        applyPermissionsUI();
+      }
+      if (currentMode === 'admin') loadAdminDashboard();
+      showToast(`เปลี่ยนสิทธิ์ ${username} เป็น ${nextRole}`);
+    }
+
+    async function adminDeleteUser(username) {
+      if (!isAdminCheck()) return;
+      await db.ref('users/' + username).remove();
+      loadAdminDashboard();
+      showToast('ลบบัญชี ' + username + ' แล้ว');
+    }
+
+    function openFirebaseModal() {
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(getActiveConfig(), null, 2);
+      document.getElementById('firebaseDiagText').textContent = lastConnError ? ('รายละเอียด: ' + lastConnError) : '';
+      document.getElementById('firebaseModal').classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function saveFirebaseConfig() {
+      try {
+        const parsed = JSON.parse(document.getElementById('firebaseConfigInput').value);
+        if (!parsed.databaseURL) throw new Error('ไม่มี databaseURL');
+        localStorage.setItem('anyware_firebase_config', JSON.stringify(parsed));
+        location.reload();
+      } catch (e) {
+        showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+      }
+    }
+    function resetFirebaseDefault() {
+      localStorage.removeItem('anyware_firebase_config');
+      location.reload();
+    }
+
+    if (currentUser) {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      applyPermissionsUI();
+    }
+    initFirebase();
+    initYouTube();
   </script>
 </body>
 </html>
