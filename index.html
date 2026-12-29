@@ -9,12 +9,13 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0b09;
-      --surface: #191310;
-      --surface-2: #241b16;
-      --border: #3a2a21;
+      --bg: #0c0806;
+      --surface: rgba(25, 19, 16, 0.78);
+      --surface-2: rgba(38, 28, 22, 0.85);
+      --border: rgba(249, 115, 22, 0.2);
+      --border-soft: rgba(255, 255, 255, 0.08);
       --text: #faf6f3;
-      --muted: #b9a79d;
+      --muted: #bfa99c;
       --primary: #f97316;
       --primary-hover: #ea580c;
       --accent: #fb923c;
@@ -22,47 +23,52 @@
       --warning: #f59e0b;
       --admin: #c2410c;
       --admin-hover: #9a3412;
-      --radius: 14px;
+      --radius: 16px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(234, 88, 12, 0.12), transparent 38%),
+        radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.2), transparent 44%),
+        radial-gradient(circle at 88% 16%, rgba(234, 88, 12, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(194, 65, 12, 0.12), transparent 45%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
     }
+
     /* พื้นหลังเบลอตามปกเพลง */
     .bg-artwork {
       position: fixed;
       inset: -12%;
       background-size: cover;
       background-position: center;
-      filter: blur(70px) saturate(1.25);
+      filter: blur(72px) saturate(1.3);
       opacity: 0;
       transition: opacity 0.6s ease, background-image 0.6s ease;
       pointer-events: none;
       z-index: -2;
     }
-    .bg-artwork.active { opacity: 0.18; }
+    .bg-artwork.active { opacity: 0.22; }
 
     /* มาสคอตแมวมุมขวาล่าง */
     .cat-mascot {
       position: fixed;
-      right: 16px;
-      bottom: 14px;
-      width: 112px;
-      height: 112px;
+      right: 18px;
+      bottom: 16px;
+      width: 116px;
+      height: 116px;
       pointer-events: none;
       z-index: 40;
-      opacity: 0.92;
-      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
-      transition: transform 0.25s ease;
+      opacity: 0.94;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65));
+      transition: filter 0.3s ease, transform 0.25s ease;
+    }
+    .cat-mascot.playing {
+      filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.45)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65));
     }
     .cat-mascot svg { width: 100%; height: 100%; }
     .cat-bob { transform-origin: 50% 85%; }
@@ -122,9 +128,9 @@
     .floating-emoji {
       position: absolute;
       bottom: 24px;
-      font-size: 28px;
+      font-size: 30px;
       animation: floatUp 1.9s ease-out forwards;
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55));
     }
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.7); opacity: 0; }
@@ -133,7 +139,13 @@
     }
 
     button, input, textarea, select { font-family: inherit; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 18px; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(249, 115, 22, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(249, 115, 22, 0.6); }
 
     /* Login Gate */
     .auth-gate {
@@ -146,10 +158,12 @@
       width: 100%;
       max-width: 440px;
       background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.08);
     }
     .brand-lockup {
       display: flex;
@@ -160,7 +174,8 @@
       padding: 10px 14px;
       border-radius: 999px;
       margin-bottom: 18px;
-      border: 2px solid rgba(249, 115, 22, 0.35);
+      border: 2px solid rgba(249, 115, 22, 0.4);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.16);
     }
     .dot-logo {
       display: grid;
@@ -183,10 +198,10 @@
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--bg);
+      background: rgba(12, 8, 6, 0.75);
       padding: 4px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       margin-bottom: 16px;
       gap: 4px;
     }
@@ -199,10 +214,12 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 14px;
+      transition: 0.18s ease;
     }
     .auth-tab.active {
       background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
     }
     .seed-box {
       margin-top: 14px;
@@ -218,77 +235,108 @@
     /* Main App Header */
     header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 16px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
+      gap: 12px; padding: 13px 18px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.06);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 13px;
       background: linear-gradient(135deg, #fb923c, #ea580c);
-      display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #fff;
-      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+      display: grid; place-items: center; font-size: 21px; font-weight: 700; color: #fff;
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.42);
     }
-    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+    .brand h1 { margin: 0; font-size: 19px; line-height: 1.2; letter-spacing: 0.2px; }
     .status-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 2px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
-    .dot.online { background: #22c55e; }
+    .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .mode-switch {
-      display: flex; background: var(--bg); padding: 4px; border-radius: 999px;
-      border: 1px solid var(--border); gap: 4px;
+      display: flex; background: rgba(12, 8, 6, 0.75); padding: 4px; border-radius: 999px;
+      border: 1px solid var(--border-soft); gap: 4px;
     }
     .mode-btn {
-      border: 0; background: transparent; color: var(--muted); padding: 7px 14px;
-      border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; transition: .15s;
+      border: 0; background: transparent; color: var(--muted); padding: 7px 15px;
+      border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; transition: .18s ease;
     }
-    .mode-btn.active { background: var(--primary); color: #fff; }
+    .mode-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35); }
     .mode-btn.admin-tab.active { background: var(--admin); color: #fff; }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500; transition: .15s;
+      border: 1px solid var(--border-soft); background: var(--surface-2); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500; transition: .16s ease;
     }
-    .btn:hover { background: #31241d; border-color: rgba(249, 115, 22, 0.5); }
-    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border-color: transparent; font-weight: 600; }
-    .btn-primary:hover { filter: brightness(1.06); }
+    .btn:hover { background: rgba(58, 42, 33, 0.95); border-color: rgba(249, 115, 22, 0.55); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
+      border-color: transparent; font-weight: 600;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 8px 20px rgba(249, 115, 22, 0.38); }
     .btn-admin { background: var(--admin); color: #fff; border-color: transparent; font-weight: 600; }
     .btn-admin:hover { background: var(--admin-hover); }
     .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .user-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
       border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
     }
-    .role-pill { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .role-admin { background: rgba(249, 115, 22, 0.26); color: #fdba74; }
-    .role-user { background: rgba(251, 146, 60, 0.16); color: #fed7aa; }
+    .role-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+    .role-admin { background: rgba(249, 115, 22, 0.3); color: #fed7aa; border: 1px solid rgba(249, 115, 22, 0.45); }
+    .role-user { background: rgba(251, 146, 60, 0.14); color: #fed7aa; }
     .room-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 16px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
+      gap: 12px; padding: 12px 16px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
     }
     .room-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     input[type="text"], input[type="password"], input[type="email"], textarea, select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      background: rgba(12, 8, 6, 0.8); color: var(--text); border: 1px solid var(--border-soft);
       border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; width: 100%;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+    }
     .room-input {
       width: 124px !important; text-align: center; font-weight: 700; letter-spacing: 1px;
       text-transform: uppercase; color: var(--accent);
     }
     .announcement {
-      display: none; padding: 10px 16px; background: rgba(249, 115, 22, 0.15);
+      display: none; padding: 11px 16px; background: rgba(249, 115, 22, 0.16);
       border: 1px solid rgba(249, 115, 22, 0.45); border-radius: 12px;
       margin-bottom: 16px; font-size: 13px; color: #ffedd5;
+      backdrop-filter: blur(12px);
     }
     .announcement.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
     .host-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
     @media (max-width: 860px) { .host-grid { grid-template-columns: 1fr; } }
     .player-wrap {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
-      background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 14px;
+      background: #000; border-radius: 14px; overflow: hidden; margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
     .player-wrap iframe, #yt-player { width: 100%; height: 100%; border: 0; }
     .error-overlay {
@@ -297,20 +345,22 @@
       text-align: center; padding: 20px; gap: 10px;
     }
     .error-overlay.show { display: flex; }
-    .now-title { font-size: 18px; font-weight: 700; margin: 4px 0; }
+    .now-title { font-size: 19px; font-weight: 700; margin: 4px 0; }
     .now-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
     .host-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .queue-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .count-badge {
-      display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px;
-      border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--accent); margin-left: 6px;
+      display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px;
+      border-radius: 999px; background: rgba(249, 115, 22, 0.2); font-size: 11px; color: var(--accent); margin-left: 5px;
     }
-    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
+    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; padding-right: 2px; }
     .queue-item {
       display: flex; align-items: center; gap: 10px; padding: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .queue-item img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #000; }
+    .queue-item:hover { border-color: rgba(249, 115, 22, 0.45); transform: translateX(2px); }
+    .queue-item img { width: 58px; height: 44px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #000; }
     .queue-info { flex: 1; min-width: 0; }
     .queue-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .queue-by { font-size: 12px; color: var(--muted); }
@@ -318,28 +368,36 @@
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
     .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .stat-value { font-size: 28px; font-weight: 700; margin-top: 4px; color: var(--accent); }
     .admin-section { margin-bottom: 16px; }
     .admin-section h3 { margin: 0 0 12px; font-size: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border-soft); }
     th { color: var(--muted); font-weight: 600; font-size: 12px; }
     .table-wrap { overflow-x: auto; }
     .switch-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+      padding: 10px 0; border-bottom: 1px solid var(--border-soft);
     }
     .switch-row:last-child { border-bottom: 0; }
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 480px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      width: 100%; max-width: 480px; background: #191310;
+      border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .modal-head h2 { margin: 0; font-size: 18px; }
@@ -355,8 +413,8 @@
     .diag-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .sub-tab {
-      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-      padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;
+      border: 1px solid var(--border-soft); background: rgba(12, 8, 6, 0.75); color: var(--muted);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600; transition: 0.15s;
     }
     .sub-tab.active { background: var(--surface-2); color: var(--accent); border-color: var(--primary); }
   </style>
@@ -687,6 +745,7 @@
     let lastPlayedVideoId = null;
     let gateTab = 'login';
     let activeQueueTab = 'queue';
+    let userRoleRef = null;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -778,6 +837,31 @@
       }
     }
 
+    /* ซิงก์สิทธิ์ (role) ของผู้ใช้ปัจจุบันแบบ Real-time จาก Firebase */
+    function subscribeCurrentUserRole() {
+      if (userRoleRef) {
+        userRoleRef.off();
+        userRoleRef = null;
+      }
+      if (!db || !currentUser || !currentUser.username) return;
+      const key = normalizeUserKey(currentUser.username);
+      userRoleRef = db.ref('users/' + key);
+      userRoleRef.on('value', snap => {
+        const u = snap.val();
+        if (!u || !currentUser) return;
+        const changed = currentUser.role !== u.role || currentUser.displayName !== u.displayName;
+        if (changed) {
+          currentUser.role = u.role;
+          if (u.displayName) currentUser.displayName = u.displayName;
+          sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
+          applyPermissionsUI();
+          if (currentMode === 'admin' && currentUser.role !== 'admin') {
+            switchMode('host');
+          }
+        }
+      });
+    }
+
     function subscribeGlobalSettings() {
       if (!db) return;
       db.ref('settings').on('value', snap => {
@@ -847,6 +931,7 @@
         await ensureSeedAccounts();
         subscribeGlobalSettings();
         subscribeRoom(currentRoom);
+        if (currentUser) subscribeCurrentUserRole();
       } catch (err) {
         setConnStatus(false, 'เชื่อมต่อ Firebase ล้มเหลว', err.message);
       }
@@ -919,6 +1004,7 @@
       document.getElementById('authGate').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       applyPermissionsUI();
+      subscribeCurrentUserRole();
       showToast('ยินดีต้อนรับ ' + userObj.displayName);
     }
 
@@ -934,12 +1020,24 @@
 
       const seedMatch = SEED_ACCOUNTS.find(a => a.email.toLowerCase() === rawUser);
       if (seedMatch && password === seedMatch.password) {
-        if (db) await ensureSeedAccounts();
+        let finalRole = seedMatch.role;
+        let finalDisplay = seedMatch.displayName;
+        if (db) {
+          await ensureSeedAccounts();
+          try {
+            const snap = await db.ref('users/' + userKey).once('value');
+            if (snap.exists()) {
+              const u = snap.val();
+              if (u.role) finalRole = u.role;
+              if (u.displayName) finalDisplay = u.displayName;
+            }
+          } catch (e) {}
+        }
         completeLogin({
           username: userKey,
           email: seedMatch.email.toLowerCase(),
-          displayName: seedMatch.displayName,
-          role: seedMatch.role
+          displayName: finalDisplay,
+          role: finalRole
         });
         return;
       }
@@ -977,6 +1075,7 @@
     }
 
     function logout() {
+      if (userRoleRef) { userRoleRef.off(); userRoleRef = null; }
       currentUser = null;
       sessionStorage.removeItem('anyware_session_user');
       currentMode = 'host';
@@ -1328,6 +1427,14 @@
       if (!isAdminCheck()) return;
       const nextRole = currentRole === 'admin' ? 'user' : 'admin';
       await db.ref('users/' + username + '/role').set(nextRole);
+
+      if (currentUser && normalizeUserKey(currentUser.username) === normalizeUserKey(username)) {
+        currentUser.role = nextRole;
+        sessionStorage.setItem('anyware_session_user', JSON.stringify(currentUser));
+        applyPermissionsUI();
+        if (nextRole !== 'admin' && currentMode === 'admin') switchMode('host');
+      }
+
       loadAdminDashboard();
       showToast(`เปลี่ยนสิทธิ์ ${username} เป็น ${nextRole}`);
     }
